@@ -371,19 +371,23 @@ Page({
       .getHealth(true)
       .then((data) => {
         if (data && data.ok === false) {
-          const reason = String(data.reason || data.error || '健康检查返回异常');
+          const reason = String(data.load_error || data.reason || data.error || '健康检查返回异常');
+          const isModelError = /models not loaded|ultralytics|ModuleNotFound|load_error/i.test(reason);
           this.setData({
             server: {
               state: 'offline',
-              stateText: '无法连接服务器',
-              detail: '无法连接服务器：' + reason,
+              stateText: isModelError ? '服务器已连接 · 模型未加载' : '服务器已连接 · 后端异常',
+              detail:
+                (isModelError
+                  ? '后端进程已连通，但模型加载失败：' + reason + '。请关闭旧后端，双击「重启果识后端.cmd」用项目 .venv 启动。'
+                  : '服务器已连通，但健康检查异常：' + reason),
               baseUrl: this.serverBase(),
               tips: SERVER_TIPS,
               checking: false,
               canReset: !!this.getServerOverride(),
             },
           });
-          if (!silent) ui.toast('无法连接服务器：' + reason);
+          if (!silent) ui.toast(isModelError ? '后端已连接，但模型未加载，请重启后端' : '服务器已连接，但后端异常');
           return false;
         }
         const ms = Date.now() - startedAt;

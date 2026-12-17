@@ -451,10 +451,17 @@ Page({
   buildError(err, selected) {
     const code = err && err.code;
     const reasons = (err && err.reasons) || [];
+    const rawMessage = String((err && err.message) || '');
+    const reasonText = reasons.join('；');
     let title = '识别失败';
     let message = '识别过程出现异常，请重试。';
     let showDemo = false;
-    if (code === 'NO_ENGINE' || code === 'NETWORK' || code === 'DISABLED') {
+    if (/models not loaded|ultralytics|ModuleNotFound|load_error/i.test(rawMessage + ' ' + reasonText)) {
+      title = '后端已连接，但模型未加载';
+      showDemo = true;
+      message =
+        '后端进程已连通，但模型加载失败。请关闭旧后端，双击项目根目录的「重启果识后端.cmd」（用项目 .venv 启动）后再试。';
+    } else if (code === 'NO_ENGINE' || code === 'NETWORK' || code === 'DISABLED') {
       title = '推理服务未连接';
       showDemo = true;
       message =

@@ -43,6 +43,40 @@
 - 当前电脑 WiFi IP 是 **172.18.141.69**，config 已更新；启动后黑窗口会打印 `LAN: http://172.18.141.69:8788`。手机浏览器打开 `http://172.18.141.69:8788/api/health` 看到 `ok:true` 后，小程序登录页/我的页服务器地址填这个（或保持默认）；改 IP 后需重新编译/预览。
 - 若放行后手机仍打不开：确认手机与电脑在同一 WiFi（非访客网络/未开 AP 隔离），或让电脑连接手机热点后按黑窗口新 LAN 地址设置；预览时若被合法域名拦截，请在手机预览右上角开启“开发调试/不校验域名”，或使用可用的真机调试方式；正式发布需 HTTPS 合法域名。
 
+### 后端必须用 .venv 启动（ultralytics 缺失）与 DevTools EMFILE
+
+- **检测不成功的直接原因**：当前占用 8788 的后端是由缺少 `ultralytics` 的 Python 启动的（health 显示 `ok=false`、`models not loaded: No module named 'ultralytics'`）。项目 `.venvScriptspython.exe` 已实测有 ultralytics 8.4.237 / torch 2.15；用正确解释器临时端口 8799 实测：health ok、检测 `1130.jpg` → total=3 `{unripe:1,ripe:2,overripe:0}`。
+- **启动脚本修复**：之前 `server/start.ps1` 里加入的中文提示在 Windows PowerShell 5.1（按 ANSI/GBK 读取 UTF-8 无 BOM 文件）下会解析失败，导致助手脚本可能启动不了、只能改用别的 Python。现已改为纯 ASCII 英文提示，并通过 Windows PowerShell 5.1 + 真实启动验证。新增 `重启果识后端.cmd`：先结束占用 8788 的旧后端，再用 `.venv` 启动；检测失败时请直接双击它。
+- **DevTools 真机调试 EMFILE**（`too many open files ... corecompiler\...\common.js`）：是 DevTools 自身文件句柄耗尽（项目根目录含 `.venv`、server、缓存等数万文件，或 DevTools 句柄泄漏），不是小程序代码错误。已创建干净调试工程 **`devtools-project\`**，内含 `project.config.json`、`project.private.config.json` 与指向真实 `miniprogram\` 的 junction（改动实时同步）。请完全退出 DevTools 后打开 `C:\Users\LENOVO\Desktop\dazuoye\devtools-project` 再编译/预览；仍报错则清 DevTools 缓存、关闭其它实例、重装/更新 DevTools，必要时重启电脑。真机调试窗口的 `devtools://...ERR_INVALID_URL` 是工具自身 bug，优先用「预览」；若必须真机调试可试“真机调试 2.0”或重装。
+- **手机连服务器**：需同时满足 ① 后端用正确 .venv 运行；② 防火墙放行 8788（右键 `放行手机访问-8788.cmd` → 以管理员身份运行）；③ 手机与电脑同一 WiFi；④ 小程序服务器地址为当前 IP `http://172.18.141.69:8788`（config 已设；旧 172.18.128.221 覆盖值自动忽略；重新编译/预览后生效）。
+
+### 最新行情（北京新发地，元/斤）——解决“价格时间太旧”
+
+- 用户提供的 xlsx 实际最新记录是 **2023-07-05**，没有 2026 年记录，无法把历史记录改成“最近”；已新增真正近期的公开行情：
+  - 后端 `GET /api/market/live`：从北京新发地官网公开价格接口读取**今天/最近一天**的苹果报价（元/斤，批发价），缓存 20 分钟；失败返回 `ok:false`，不伪造。实测 2026-12-17：9 条苹果报价（富士纸+膜袋 2.50、纸袋70-84 3.25、纸袋85+ 4.50、花牛 3.50、国光 2.20、黄元帅、寒富、新疆阿克苏、丑苹果等）。
+  - 行情页顶部新增 **“最新行情 · 北京新发地官网”** 卡片（显示 2026-12-17 日期、品种/规格/均价/最低最高，单位 元/斤）；原 xlsx 卡片改标 **“历史数据”**（历史数据日期 2022/2023，最新到 2023-07-05）并注明“今日最新见上方最新行情”。位置匹配仍用于历史数据；最新行情是北京批发市场参考，**不是本地收购价**。
+  - 后端测试新增 `server/tests/test_market_live.py`；后端 131 passed / 3 skipped。
+- 仍需注意：若要“本地当前收购价”，需要本地合作社/果商报价或更新的本地数据；当前仅能提供新发地近期公开批发价。
+
+### 一键启动/修复脚本（含管理员提权）
+
+- `重启果识后端.cmd`：自动请求管理员权限 → 添加 8788 防火墙规则 → 结束占用 8788 的旧后端 → 用项目 `.venv` 启动；若旧进程权限特殊仍占用，请重启电脑后再运行。`启动果识后端.cmd` 现为它的入口（同样会请求管理员权限）。管理员方式启动后端可同时解决“旧错误后端占用 + 手机防火墙 + 正确 .venv”。
+- `检查后端状态.cmd`：直接显示 `/api/health` JSON，便于确认 `ok=true` / `voice=ok` / 模型已加载。
+- `放行手机访问-8788.cmd` 也会自动请求管理员权限。
+- 说明：如果以管理员方式启动后语音不可用，可关闭该后端，在普通桌面 PowerShell 运行 `server\start.cmd`（端口 8788，防火墙规则已保留）；检测不受影响。
+- 仍建议用 `devtools-project\` 干净工程解决 DevTools EMFILE；真机优先用「预览」。
+
+## 第十轮交付修复（数据完整性 / 示例检测框 / 定位 / 最新价格）
+
+- **地块丢失根因**：dev 匿名账号退出时会把 `authClientId` 删掉，再登录就变成新账号，原账号里的地块/记录自然“消失”。现改为**所有账号退出都保留 clientId**；并且本机快照为空时，启动恢复/退出不再把空数据推上去覆盖服务端已有地块。已用测试覆盖“退出→同账号登录→地块恢复”。当前测试账号（旧匿名账号 29 → 当前 30）丢失的“11”地块已合并恢复到当前个人库（原 DB 已备份到 server/.tmp/db-backup-*）。
+- **示例白色框名称 undefined**：`components/detect-overlay` 只认 `ripe`，但示例/历史记录内部用 `mature`，导致色块没有颜色且文字变成 undefined。现同时支持 `ripe/mature`（都显示“适熟”），并加回归测试。
+- **我的页“没有连接服务器”**：当前 8788 后端是缺 ultralytics 的 Python 启动的，`/api/health` 返回 ok:false/load_error。Mine/Detect 现在会区分“网络连不上”和“服务器已连上但模型未加载”，并提示用 `重启果识后端.cmd`。运行正确 .venv 后即恢复。
+- **位置显示广东省**：微信开发者工具 `wx.getLocation` 是模拟定位（默认常为广东省广州市），不是手机真实定位。首页会显示“开发者工具模拟定位”提示；保存地块时若本次选/改了位置会把统一位置同步为地块位置；并新增首页“用此地定位”按钮，可一键把当前地块位置设为统一位置。
+- **用户替换的新价格表**：已把新的 `2026全国各城市批发市场苹果价格信息 .xlsx` 复制到 `server/data/market/apple_prices.xlsx` 并重新生成 CSV。新表 23,248 行/113 市场/30 品种，**源日期 2026-01-01 至 2026-12-31**；后端过滤未来日期后，页面最新数据日期为 **2026-12-17**。行情主卡标签已从“历史数据”改为“数据表行情”。另保留北京新发地实时公开报价卡（2026-12-17，元/斤）作为最新参考。
+- **每用户数据库审计**：30 个账号 / 30 个 `users/<uid>.db`，无缺失/多余；profile/plots/records/activities/settings 表齐全；所有 JSON 可解析；地块 payload id 与行 id 一致。未发现其它数据库结构错误。
+- **模型命名检查**：detector 权重 `apple_ripeness_best.pt`、ONNX `apple_ripeness.onnx`；classes `unripe/ripe/overripe`；后端/API/schema/脚本已统一；临时端口实测 health ok、检测返回 ripe 标签；无模型命名错误。
+- **测试**：后端 **131 passed / 3 skipped**；前端全部套件通过（含 overlay/weather-place 新测试）；check-mp、check-secrets 通过。
+
 ## 第九轮修复（天气地点 / 行情折叠 / 启动后端）
 
 - **首页天气卡片不再显示参考县（如吉县）**：`pages/home/viewmodel.js` 的 `decorateLocation` 之前只覆盖了地址行，保留了 `weather.location.name`（回退时取的是最近参考产区短名）；现改为 GPS/地图选点/地块用真实城市（优先 `location.city`，其次从地址提取“XX市”），仅参考产区才用参考产区短名。实测 GPS 在安阳文峰区时天气卡片显示「文峰区」，不再是「吉县」；未设置位置/参考产区仍明确标注「按参考产区」。

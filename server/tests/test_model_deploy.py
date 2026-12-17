@@ -1,4 +1,4 @@
-"""Round-7 model deployment tests: YOLO11n default detector, optional old
+﻿"""Round-7 model deployment tests: YOLO11n default detector, optional old
 two-stage fusion, legacy engine fallback and the new ONNX artifact.
 
 These tests load the real checkpoints/models (no mocks):
@@ -30,6 +30,7 @@ from inference.pipeline import Pipeline  # noqa: E402
 
 OLD_VAL_IMAGES = Path(r"C:\Users\LENOVO\Desktop\apple_maturity_detection_v1\dataset\val\images")
 NEW_VAL_IMAGES = Path(r"C:\Users\LENOVO\Desktop\apple_dataset\val")
+NEW_VAL_RESIZED = Path(r"C:\Users\LENOVO\Desktop\apple_dataset\yolo_out\images\val_resize")
 NEW_WEIGHTS = config.NEW_DETECTOR_LOCAL
 LABELS = {"unripe", "ripe", "overripe"}
 REQUIRED_KEYS = ("ok", "engine", "device", "elapsed_ms", "image", "counts", "total", "ratios", "detections")
@@ -40,7 +41,7 @@ def _sample_image() -> Path:
     # images); it detects apples there reliably. Old orchard photos are a fallback
     # only (the new model under-detects tiny distant fruit in the old 1920x1080 set -
     # documented in docs/assets/MODEL_DEPLOY.md).
-    for directory in (NEW_VAL_IMAGES, OLD_VAL_IMAGES):
+    for directory in (NEW_VAL_RESIZED, NEW_VAL_IMAGES, OLD_VAL_IMAGES):
         if directory.is_dir():
             for pattern in ("*.jpg", "*.jpeg", "*.png"):
                 for p in sorted(directory.glob(pattern)):
@@ -247,4 +248,5 @@ def test_new_onnx_matches_torch_parity():
     for case in parity["cases"]:
         assert case["torch_shape"] == case["onnx_shape"] == [1, 7, 8400]
         assert case["max_abs_diff"] < 5e-3, case
+
 

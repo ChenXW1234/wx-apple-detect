@@ -49,6 +49,19 @@ function getMeta() {
   });
 }
 
+/** 最新行情：北京新发地公开报价（元/斤，今天/最近一天；用于解决 CSV 历史数据日期过旧） */
+function getLive(force) {
+  if (!api || typeof api.request !== 'function') {
+    return Promise.reject({ code: 'MARKET', message: '行情服务未就绪' });
+  }
+  return api
+    .request({ path: '/api/market/live', method: 'GET', data: force ? { force: 1 } : {}, timeout: 16000 })
+    .then((res) => {
+      if (!res || res.ok === false) throw _marketError(res);
+      return res;
+    });
+}
+
 /**
  * @param {string} [regionKey]
  * @param {string} [varietyKey]
@@ -96,4 +109,4 @@ function getChartData(market) {
   return { history: history, forecast: forecast, labels: labels };
 }
 
-module.exports = { getPrice, getQuotes, getMeta, getChangeText, getTrendText, getChartData, trendOf };
+module.exports = { getPrice, getQuotes, getMeta, getLive, getChangeText, getTrendText, getChartData, trendOf };

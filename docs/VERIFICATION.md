@@ -266,3 +266,29 @@ node tools/automator/screenshot.js --ws ws://127.0.0.1:9431
 
 - 2026-12-17 现场只读检查：`Get-NetConnectionProfile` → WLAN / **Public**；`netsh advfirewall firewall show rule name=all dir=in` 中 Python 入站规则只覆盖 `D:\miniconda\python.exe`、`D:\anaconda\...\python.exe`、`C:\program files\python310\python.exe` 等，**没有本项目 `.venv\Scripts\python.exe` 或 8788 端口规则**；因此手机（同 WiFi）访问 8788 会被防火墙丢弃。电脑本机 127.0.0.1 / 本机 LAN IP 自测正常。已添加 `放行手机访问-8788.cmd`（右键管理员运行，profile=any）；并验证 config 已指向当前 IP 172.18.141.69。
 - 手机端还需：与电脑同一 WiFi（Public 网络下不要用访客网络/AP 隔离）；预览若被域名校验拦截需在手机端开启开发调试/不校验域名；正式发布需 HTTPS 合法域名。
+
+
+### 后端 ultralytics 缺失 / DevTools EMFILE（2026-12-17）
+
+- 8788 现场 health：`ok=false`，错误 `models not loaded: ModuleNotFoundError: No module named 'ultralytics'`（PID 38424，由非 .venv 的 Python 启动；进程路径在当前会话不可见）。项目 .venv 实测 ultralytics 8.4.237 + torch 2.15.0+cpu；用固定后的 start.ps1 在临时 8799 启动：health ok、detect 1130.jpg → total=3、`{unripe:1,ripe:2,overripe:0}`。
+- start.ps1 根因：加入的中文提示在 PowerShell 5.1 下因 UTF-8 无 BOM 被按 GBK 解释而语法错误；已改为纯 ASCII 并通过 `powershell -NoProfile -ExecutionPolicy Bypass -File server\start.ps1 -Port 8799` 实测启动。新增 `重启果识后端.cmd`（结束 8788 旧进程后以 .venv 启动）。
+- DevTools EMFILE：`Error: EMFILE: too many open files, open ...\miniprogram-builder\...\compile\common.js`（appid wx561dfb9aaa358093，ide 2.01.2510290）。项目根含 .venv/server/缓存等大目录；已建 `devtools-project\`（project.config + private config + miniprogram junction），指导用户退出 DevTools 后打开该干净工程、清理缓存/重装兜底。真机调试的 devtools:// ERR_INVALID_URL 为工具 bug，优先预览。
+- 手机连接：防火墙此前无 8788/.venv 规则且 WLAN=Public；新增 `放行手机访问-8788.cmd`（管理员运行，profile=any）。当前 IP 172.18.141.69:8788；config 已更新，旧 IP 覆盖值忽略。
+
+
+### 最新行情 Xinfadi + 管理员提权脚本（2026-12-17）
+
+- 新发地公开接口 POST `http://www.xinfadi.com.cn/getPriceData.html`（无 prodName、按日期）实测可用；`/api/market/live` 在临时 8799 返回 date=2026-12-17、9 条苹果报价、单位 元/斤（富士 3 个规格/花牛/国光/黄元帅/寒富/新疆阿克苏/丑苹果）。前端 `getLive` + 最新行情卡 + 历史卡标签区分；页面 buildLiveView 实测通过。后端测试 131 passed / 3 skipped。
+- 当前 8788 仍被错误 Python 进程（PID 38424，缺 ultralytics）占用，本会话无权限结束（taskkill/Stop-Process/计划任务均 Access denied）；已提供自动提权脚本：`重启果识后端.cmd`（UAC → 加防火墙 → kill 8788 → .venv 启动）、`启动果识后端.cmd`（调用前者）、`放行手机访问-8788.cmd`（自动提权）、`检查后端状态.cmd`。若 UAC/结束仍失败需重启电脑。
+- 新发地数据为北京批发市场公开报价（元/斤），不是用户本地收购价；用户 xlsx 历史数据仍截至 2023-07-05，页面已明确区分。
+
+
+### 交付修复（地块/示例框/定位/新价格表）— 2026-12-17
+
+- **地块丢失**：logout 不再重置 dev clientId；runRestore 在 auth.dirty 但本机用户数据为空时先拉取服务端，不推空快照；logout 本机为空时跳过推空。当前用户 30 已从旧账号 29 恢复“11”地块（DB 备份在 server/.tmp/db-backup-20261217-180245）。账号测试 33/33、凭据 18/18、页面运行时 50/50。
+- **示例检测框 undefined**：detect-overlay 的 COLORS/LABELS 同时支持 ripe 与 mature，默认 ripe；新增 tests/record-detection-overlay.test.js，两个标签都有颜色和“适熟”文字。
+- **定位**：首页增加 devtools 模拟定位提示；plot-edit 仅在本次选/改位置时同步统一位置；首页 activePlot 增加“用此地定位”（location.setFromPlot）按钮。天气地点测试通过。
+- **价格数据**：新 xlsx 已替换并重新生成 CSV（23,248 rows，2026-01-01..2026-12-31；后端过滤未来，最新 2026-12-17）；market service 动态 note/warnings；行情页显示“数据表行情”；新发地 live 卡保留。临时 8799 实测 meta/quotes/live/detect 全部正常。
+- **用户库审计**：30 users / 30 DB，无缺/多，表齐全，JSON/ID 一致；已修复用户 30 缺失地块。
+- **后端环境**：当前 8788 仍是旧错误 Python 进程（PID 38424，缺 ultralytics，health ok=false；本会话无权限结束）；正确 .venv 在 8799 实测 health ok、detect 2 个苹果（ripe）、market/live 正常。需要用户在桌面运行 重启果识后端.cmd（UAC 是）后才能让 8788 恢复；若 UAC/结束失败需重启电脑。
+- 测试：后端 131 passed/3 skipped；前端全绿；check-mp/check-secrets 通过。

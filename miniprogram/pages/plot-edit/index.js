@@ -583,7 +583,7 @@ Page({
     const region = this.syncRegionState();
     this.setData({ submitting: true });
     try {
-      plotsSvc.save({
+      const saved = plotsSvc.save({
         id: this.data.id || undefined,
         name: String(form.name || '').trim(),
         varietyKey: variety.key,
@@ -603,6 +603,11 @@ Page({
         regionName: region.regionName,
         regionSource: region.regionSource,
       });
+      // 只有本次编辑中真的选/改了位置，才把地块位置同步为统一位置；
+      // 仅改名称等（未改位置）不能覆盖用户当前的统一位置（如 GPS 上海）。
+      if (plotsSvc.hasLocation(saved) && this._globalSource) {
+        this.syncGlobalLocation(this._globalSource);
+      }
       ui.toast(this.data.mode === 'edit' ? '地块已保存' : '地块已创建', 'success');
       setTimeout(backToOrchard, 500);
     } catch (e) {

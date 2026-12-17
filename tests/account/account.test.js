@@ -1016,7 +1016,7 @@ function assertStatusShape(st) {
   });
 
   console.log('\n== 7. logout ==');
-  await test('dev 模式退出：清本机用户数据、保留示例/设备偏好、重置 clientId，二次登录为新账号', async () => {
+  await test('dev 模式退出：清本机用户数据、保留示例/设备偏好与 clientId，二次登录恢复原账号数据', async () => {
     await loginFreshDev();
     const u = server.users['dev:' + storage.get('authClientId', '')];
     const oldClientId = storage.get('authClientId', '');
@@ -1045,7 +1045,7 @@ function assertStatusShape(st) {
     assert.strictEqual(res.ok, true);
     assert.strictEqual(server.logoutCalls, 1, '应通知服务端 logout');
     assert.ok(!storage.get('auth', null), '应清除 auth');
-    assert.ok(!storage.get('authClientId', ''), 'dev 模式应重置 clientId');
+    assert.strictEqual(storage.get('authClientId', ''), oldClientId, 'dev 模式退出应保留 clientId（否则原个人库会变成新账号）');
     assert.deepStrictEqual(storage.get('plots', []), [], '用户地块应清空');
     assert.deepStrictEqual(storage.get('records', []), []);
     assert.deepStrictEqual(storage.get('activities', []), []);
@@ -1070,15 +1070,16 @@ function assertStatusShape(st) {
     await wait(150);
     assert.strictEqual(server.loginCalls, loginCallsAfterLogout, '退出登录不应自动重登');
     assert.ok(!storage.get('auth', null));
-    // 再次登录 → 新 clientId → 新账号（旧账号数据仍在服务端）
+    // 再次登录 → 仍用同一 clientId → 原账号，服务端个人库数据恢复
     const res2 = await account.login();
     assert.strictEqual(res2.ok, true);
-    assert.strictEqual(res2.isNew, true, 'dev 重置 clientId 后应注册新账号');
+    assert.strictEqual(res2.isNew, false, '保留 clientId 后应识别为原账号');
     const newClientId = storage.get('authClientId', '');
-    assert.ok(newClientId && newClientId !== oldClientId);
-    assert.deepStrictEqual(storage.get('plots', []), [], '新账号为空数据');
-    assert.strictEqual(server.userByKey('dev:' + oldClientId).data.plots.length, 1, '旧账号服务端数据不应被删除');
-    assert.ok(u.id !== server.users['dev:' + newClientId].id);
+    assert.strictEqual(newClientId, oldClientId, 'clientId 不应变化');
+    assert.deepStrictEqual(storage.get('plots', []).map((p) => p.id), ['plot_logout'], '二次登录应恢复原账号地块');
+    assert.deepStrictEqual(storage.get('records', []).map((r) => r.id), ['rec_logout'], '二次登录应恢复原账号记录');
+    assert.strictEqual(server.userByKey('dev:' + oldClientId).data.plots.length, 1, '旧账号服务端数据应保留');
+    assert.strictEqual(server.users['dev:' + newClientId].id, u.id, '二次登录应是同一用户');
   });
 
   await test('退出时后端离线/失败也能完成本地退出', async () => {

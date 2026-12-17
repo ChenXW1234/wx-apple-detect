@@ -30,6 +30,7 @@
         <view wx:if="{{activePlot}}" class="loc__plot">
           <text class="loc__plot-name">当前地块：{{activePlot.name}}</text>
           <text wx:if="{{activePlot.addressText}}" class="loc__plot-addr"> · {{activePlot.addressText}}</text>
+          <text class="loc__use-plot" catchtap="onUsePlotLocation">用此地定位</text>
         </view>
         <view wx:else class="loc__plot loc__plot--empty">{{locationView.hasCoord ? '未绑定地块 · 天气按当前定位展示' : '未绑定地块 · 天气按参考产区展示'}}</view>
       </view>
@@ -43,6 +44,10 @@
           <view class="preset-btn" hover-class="hover">{{presetLabel}} ▾</view>
         </picker>
       </view>
+    </view>
+
+    <view wx:if="{{devMockLocation}}" class="devmock-tip">
+      当前是微信开发者工具「模拟定位」（默认常为广东省广州市），不是手机真实定位。请用手机「预览」测试，或在模拟器里手动改定位/用地图选点设置你的位置。
     </view>
 
     <view wx:if="{{error}}" class="error-bar" hover-class="hover" bindtap="onRetry">

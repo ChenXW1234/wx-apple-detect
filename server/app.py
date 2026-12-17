@@ -738,7 +738,7 @@ def api_market_quotes(
     """Real apple wholesale quotes from the user-provided CSV, matched to location.
 
     Honest data only: wholesale market prices in 元/公斤, actual CSV dates
-    2020-06-12..2023-07-05; no forecast or synthetic values. Business empty
+    2020-05-01..2023-07-05; no forecast or synthetic values. Business empty
     results are ``ok: true`` with ``selected: null`` + ``reason``.
     """
     try:
@@ -757,6 +757,25 @@ def api_market_quotes(
     except Exception as exc:  # noqa: BLE001
         log.warning("market quotes unavailable: %s: %s", type(exc).__name__, exc)
         return {"ok": False, "source": "user_csv", "reason": "行情数据读取失败：" + str(exc)}
+
+
+@app.get("/api/market/live")
+def api_market_live(force: bool = Query(False, description="bypass the 20-minute cache")):
+    """Recent apple wholesale quotes from Beijing Xinfadi (public website API).
+
+    The user's xlsx history ends at 2023-07-05; this live endpoint returns
+    today's (or the most recent available day's) Xinfadi apple quotes in
+    元/斤 so the app can show a genuinely recent date. It is a Beijing
+    wholesale reference, not the user's local farm-gate price. Upstream
+    failures return ``ok: false`` (never fabricated data).
+    """
+    try:
+        from market import live as market_live
+
+        return market_live.live_quotes(force=force)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("market live unavailable: %s: %s", type(exc).__name__, exc)
+        return {"ok": False, "source": "xinfadi", "reason": "新发地最新行情暂不可用：" + str(exc)}
 
 
 if __name__ == "__main__":

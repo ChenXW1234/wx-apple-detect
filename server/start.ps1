@@ -63,10 +63,10 @@ if (-not $lanIp) {
     } catch { $lanIp = "" }
 }
 if ($lanIp) {
-    Write-Host "  LAN    : http://${lanIp}:$Port  (手机/开发者工具用；IP 变化时在小程序登录页或我的页改服务器地址)" -ForegroundColor Yellow
+    Write-Host "  LAN    : http://${lanIp}:$Port  (phone / DevTools; if IP changes update Server Address in the mini program)" -ForegroundColor Yellow
 } else {
-    Write-Host "  LAN    : 请用 ipconfig 查看当前 WiFi IPv4，并在小程序登录页/我的页把服务器地址设为 http://该IP:$Port" -ForegroundColor Yellow
+    Write-Host "  LAN    : run ipconfig, find the WiFi IPv4, then set Server Address to http://<that-ip>:$Port in the mini program" -ForegroundColor Yellow
 }
-Write-Host "  NOTE   : 要使用语音播报/识别，请从桌面双击「启动果识后端.cmd」或本窗口启动，并保持窗口开启" -ForegroundColor Yellow
+Write-Host "  NOTE   : For voice TTS/ASR, start by double-clicking the desktop launcher cmd (or this window) and keep it open" -ForegroundColor Yellow
 Set-Location $ServerDir
 & $Python -m uvicorn app:app --host $HostAddr --port $Port

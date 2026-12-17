@@ -866,3 +866,21 @@
   border-radius: 22rpx;
   padding: 6rpx 18rpx;
 }
+
+.devmock-tip {
+  margin: 12rpx 0 4rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: #FFF6E5;
+  border: 1rpx solid #F0D8A8;
+  color: #7A5A18;
+  font-size: calc(22rpx * var(--fs, 1));
+  line-height: 1.6;
+}
+
+.loc__use-plot {
+  margin-left: 12rpx;
+  color: var(--color-primary, #2F7A45);
+  font-size: calc(23rpx * var(--fs, 1));
+  text-decoration: underline;
+}

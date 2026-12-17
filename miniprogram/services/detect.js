@@ -569,7 +569,16 @@ function getEngineStatus(force) {
           reason: device.reason || '',
         };
       }
-      throw { code: 'DEGRADED', message: '推理服务降级中' };
+      // 后端 HTTP 已连通，但 /api/health 返回 ok:false（最常见是模型未加载）。
+      const reason =
+        (health && (health.load_error || health.reason || health.error)) || '后端健康检查异常';
+      const modelError = /models not loaded|ultralytics|ModuleNotFound|load_error/i.test(String(reason));
+      return {
+        mode: 'demo',
+        label: modelError ? '后端已连接 · 模型未加载' : '后端异常',
+        detail: (modelError ? '服务器已连接，但模型加载失败：' : '服务器已连接，但后端异常：') + reason,
+        reason: String(reason),
+      };
     })
     .catch(() => ({
       mode: 'demo',

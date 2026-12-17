@@ -71,6 +71,10 @@ Page({
     realVarietyIndex: 0,
     realFilterTitle: '我的位置（就近参考）',
     sourceExpanded: false,
+    // 最新行情：北京新发地公开报价（今日/最近一天，元/斤），与历史 xlsx 数据分开展示
+    live: null,
+    liveLoading: false,
+    liveError: '',
   },
 
   onLoad() {
@@ -85,12 +89,14 @@ Page({
     this._realVarietyName = '富士';
     this._realVarietyNames = [];
     this.loadRealMeta();
+    this.loadLiveQuotes();
   },
 
   onShow() {
     this.setData({ pageMetaStyle: fontScale.style() });
     this._unloaded = false;
     if (!this._realVarietyNames || !this._realVarietyNames.length) this.loadRealMeta();
+    if (!this.data.live && !this._liveLoading) this.loadLiveQuotes();
     tabbar.syncTabBar(this, 1);
     this.refresh({ loading: !this.data.ready });
   },
@@ -109,6 +115,7 @@ Page({
       if (typeof wx !== 'undefined' && wx.stopPullDownRefresh) wx.stopPullDownRefresh();
     };
     this.refresh({ force: true }).then(done).catch(done);
+    this.loadLiveQuotes(true);
   },
 
   // 解析本次展示的参考产区：我的位置（就近参考）→ location.regionKey（none 回退参考产区）；否则浏览的预设产区
@@ -169,6 +176,56 @@ Page({
   },
 
   /* ---------------- 真实 CSV/XLSX 行情（位置 + 品种来自数据文件） ---------------- */
+
+  // 最新行情（北京新发地公开报价，元/斤）：解决用户 xlsx 历史数据日期过旧的问题
+  loadLiveQuotes(force) {
+    if (this._liveLoading) return;
+    this._liveLoading = true;
+    if (!this.data.live || force) this.setData({ liveLoading: true, liveError: '' });
+    marketSvc
+      .getLive(!!force)
+      .then((data) => {
+        this._liveLoading = false;
+        if (this._unloaded) return;
+        const view = this.buildLiveView(data);
+        this.setData({
+          liveLoading: false,
+          live: view,
+          liveError: view ? '' : '新发地最新行情暂无苹果报价',
+        });
+      })
+      .catch((err) => {
+        this._liveLoading = false;
+        if (this._unloaded) return;
+        this.setData({
+          liveLoading: false,
+          live: null,
+          liveError: (err && (err.message || err.reason)) || '新发地最新行情暂不可用',
+        });
+      });
+  },
+
+  buildLiveView(data) {
+    if (!data || !Array.isArray(data.items) || !data.items.length) return null;
+    const items = data.items.slice(0, 12).map((it, idx) => ({
+      key: String(it.name || '') + '_' + String(it.spec || '') + '_' + idx,
+      name: it.name || '',
+      spec: it.spec || '',
+      avgText: (Number(it.avg) || 0).toFixed(2),
+      lowHighText:
+        '最低 ' + (Number(it.low) || 0).toFixed(2) + ' / 最高 ' + (Number(it.high) || 0).toFixed(2),
+      date: it.date || data.date || '',
+    }));
+    return {
+      date: data.date || (items[0] && items[0].date) || '',
+      sourceLabel: data.sourceLabel || '北京新发地官网',
+      market: data.market || '北京新发地农产品批发市场',
+      unit: data.unit || '元/斤',
+      note: data.note || '',
+      items: items,
+      count: Number(data.count) || items.length,
+    };
+  },
 
   loadRealMeta() {
     marketSvc

@@ -1,4 +1,4 @@
-"""One-click API test suite for the apple-maturity backend.
+﻿"""One-click API test suite for the apple-maturity backend.
 
 Run with::
 
@@ -37,6 +37,7 @@ VAL_LABELS = Path(r"C:\Users\LENOVO\Desktop\apple_maturity_detection_v1\dataset\
 # Round 7: new YOLO11n model was trained on the new dataset (small close-up images);
 # prefer those validation images (old orchard photos are only a fallback).
 NEW_VAL_IMAGES = Path(r"C:\Users\LENOVO\Desktop\apple_dataset\val")
+NEW_VAL_RESIZED = Path(r"C:\Users\LENOVO\Desktop\apple_dataset\yolo_out\images\val_resize")
 LABELS = {"unripe", "ripe", "overripe"}
 
 
@@ -48,7 +49,7 @@ def client():
 
 def _first_labeled_image(min_boxes: int = 2) -> Path:
     # Prefer new-dataset validation images; no GT label is required for the contract test.
-    for directory in (NEW_VAL_IMAGES, VAL_IMAGES):
+    for directory in (NEW_VAL_RESIZED, NEW_VAL_IMAGES, VAL_IMAGES):
         if directory.is_dir():
             for p in sorted(directory.glob("*.jpg")):
                 if p.is_file():
@@ -277,3 +278,4 @@ def test_onnx_endpoint(client):
         else:  # documented fallback when the export step failed
             assert r.status_code == 404
             assert r.json()["ok"] is False
+

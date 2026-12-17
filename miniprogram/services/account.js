@@ -796,8 +796,14 @@ function runRestore() {
     return Promise.resolve(getStatus());
   }
   syncStateFromAuth(auth);
-  // 本机有未同步改动：先推本机，推送失败则保留本机不拉取；否则拉取服务端覆盖本机
+  // 本机有未同步改动：先推本机，推送失败则保留本机不拉取；否则拉取服务端覆盖本机。
+  // 但如果本机用户数据是空的（例如清过缓存/重装/换了账号但 dirty 还残留），
+  // 绝不能先推空快照覆盖服务端已有地块/记录——先拉取。
   if (auth.dirty) {
+    const localSnapshot = collectLocalData();
+    if (!_hasUserSnapshot(localSnapshot)) {
+      return refreshData().then(() => getStatus());
+    }
     return pushData().then((r) => {
       if (!r || !r.ok) return getStatus();
       return refreshData().then(() => getStatus());
@@ -1248,8 +1254,8 @@ function clearUserData() {
 
 /**
  * 退出登录/切换账号：清 token + 清空本机用户数据（保留示例/设备偏好）+ 清游客标记；
- * dev 模式重置 clientId（微信/密码账号保留）。后端 logout 失败也完成本地退出（无状态 token）。
- * 不会自动重新登录；退出后由调用方/`app.js` 路由到登录页。
+ * **保留 clientId**（dev/微信/密码账号都一样），否则 dev 账号退出后再登录会变成新账号、原个人库地块/记录全部“消失”。
+ * 后端 logout 失败也完成本地退出（无状态 token）；不会自动重登录。
  * @returns {Promise<{ok:boolean}>}
  */
 function logout() {
@@ -1257,7 +1263,6 @@ function logout() {
   pendingPush = false;
   const auth = readAuth();
   const token = auth && auth.token;
-  const prevMode = auth ? normalizeMode(auth.mode) : '';
   const uid = auth && auth.user ? String(auth.user.id || '') : '';
   const finish = (backupSaved) => {
     withApplyingRemote(() => {
@@ -1265,7 +1270,8 @@ function logout() {
       clearAuth();
       clearUserData();
     });
-    if (prevMode === 'dev') storage.remove(CLIENT_KEY);
+    // 关键：不要重置 authClientId。dev 匿名账号依靠它恢复同一个人数据库；
+    // 重置会导致“之前加的地块/记录再登录就没了”。
     state.offline = false;
     state.lastError = '';
     state.syncing = false;
@@ -1282,16 +1288,23 @@ function logout() {
   };
   if (!token || !api.isBackendEnabled()) return Promise.resolve(finish(false));
 
-  // 退出前先刷盘：把本机记录推到个人库，成功后再清本机；失败则保存按 uid 的备份，下次同账号登录恢复
-  return pushData()
-    .catch(() => ({ ok: false }))
+  // 退出前先刷盘：把本机记录推到个人库，成功后再清本机；失败则保存按 uid 的备份，下次同账号登录恢复。
+  // 本机没有用户数据时不要推空快照（否则会抹掉服务端已有的地块/记录），直接退出并清理。
+  let localSnapshot = null;
+  try {
+    localSnapshot = collectLocalData();
+  } catch (e) {
+    localSnapshot = null;
+  }
+  const hasLocal = _hasUserSnapshot(localSnapshot);
+  const flush = hasLocal ? pushData().catch(() => ({ ok: false })) : Promise.resolve({ ok: true, skipped: true });
+  return flush
     .then((r) => {
       let backupSaved = false;
-      if (!r || !r.ok) {
+      if (hasLocal && (!r || !r.ok)) {
         try {
-          const snap = collectLocalData();
-          if (uid && _hasUserSnapshot(snap)) {
-            _saveBackup(uid, snap);
+          if (uid && _hasUserSnapshot(localSnapshot)) {
+            _saveBackup(uid, localSnapshot);
             backupSaved = true;
           }
         } catch (e) {

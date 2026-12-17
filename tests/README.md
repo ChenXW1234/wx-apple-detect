@@ -31,7 +31,7 @@
 | 登录/注册页 | `node tests/mp-agent-tools/test-login-runtime.js` | 登录/注册/微信/游客/绑定/服务器诊断/地址设置 | 15/15 |
 | 小程序静态验收 | `node tools/check-mp.js` | 页面四件套、JSON、JS 语法、require、WXML 闭合、组件注册、事件函数、图片资源、包体 | 全部通过（16 页 / 主包 1.23MB） |
 | 密钥泄漏检查 | `node tools/check-secrets.js` | Key 只能在 server/.env，不得进入小程序/文档/工具 | 通过 |
-| 后端接口与真实推理 | `cd server; .\tests\run_tests.cmd` | FastAPI 契约、新 YOLO11n 模型/ONNX、天气/Geo/POI、语音、账号/个人库/快照/头像/密码登录（mock 上游；真实 SAPI 可跳过） | 129 passed / 3 skipped |
+| 后端接口与真实推理 | `cd server; .\tests\run_tests.cmd` | FastAPI 契约、新 YOLO11n 模型/ONNX、天气/Geo/POI、语音、账号/个人库/快照/头像/密码登录（mock 上游；真实 SAPI 可跳过） | 131 passed / 3 skipped |
 | 页面截图 | `node tools/automator/screenshot.js --ws ws://127.0.0.1:9431` | 微信开发者工具逐页截图（演示账号 + 新用户空态，见 docs/VERIFICATION.md） | 见 VERIFICATION |
 
 > `miniprogram/services/__tests__/` 与 `tests/` 下的脚本只在开发时运行，不参与小程序运行时打包逻辑（`__tests__` 目录被开发者工具忽略）。

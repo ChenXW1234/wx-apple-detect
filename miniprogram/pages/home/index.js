@@ -6,12 +6,25 @@ const loader = require('./loader');
 const viewmodel = require('./viewmodel');
 
 const fontScale = require('../../utils/font-scale');
+
+function isDevtools() {
+  try {
+    if (typeof wx !== 'undefined' && wx && typeof wx.getSystemInfoSync === 'function') {
+      return String((wx.getSystemInfoSync() || {}).platform || '') === 'devtools';
+    }
+  } catch (e) {
+    /* ignore */
+  }
+  return false;
+}
+
 Page({
   data: {
     pageMetaStyle: '--fs:1',
     loading: true,
     ready: false,
     error: '',
+    devMockLocation: false,
     region: { key: config.DEFAULT_REGION, name: '', short: '' },
     regionIndex: 0,
     regionNames: [],
@@ -137,6 +150,9 @@ Page({
           activePlot: activePlot,
           location: location,
         });
+        // 微信开发者工具的 wx.getLocation 是模拟定位（常见默认广东省广州市），
+        // 不是手机真实定位；明确提示，避免用户把模拟位置当成自己所在地。
+        view.devMockLocation = isDevtools() && view.locationView && view.locationView.source === 'gps';
         this.setData(Object.assign({ loading: false, ready: true, error: '' }, view));
         return view;
       })
@@ -145,6 +161,27 @@ Page({
         this.setData({ loading: false, ready: true, error: '数据加载失败，请下拉刷新重试' });
         return null;
       });
+  },
+
+  // 一键把当前地块的真实位置设为统一位置（用于“我明明选了地块，首页还是旧定位”的场景）
+  onUsePlotLocation() {
+    const plot = loader.loadActivePlot();
+    if (!plot || !plot.id) {
+      ui.toast('还没有保存地块');
+      return;
+    }
+    if (plot.lat === undefined || plot.lat === null || plot.lon === undefined || plot.lon === null) {
+      ui.toast('该地块还没有坐标，请先编辑地块绑定位置');
+      return;
+    }
+    try {
+      const locationSvc = require('../../services/location');
+      locationSvc.setFromPlot(plot, { applyToActivePlot: false });
+      ui.toast('已使用当前地块位置');
+      this.refresh({ force: true });
+    } catch (e) {
+      ui.toast('位置同步失败，请到位置设置页手动选择');
+    }
   },
 
   onRegionChange(e) {

@@ -1,8 +1,8 @@
 """User-provided apple wholesale price CSV (read-only) -> normalized market service.
 
 Data facts (see docs/assets/MARKET_DATA.md):
-- Source: ``2026全国各城市批发市场苹果价格信息.csv`` (user supplied, GBK).
-- 10,000 rows, 111 markets, 2020-06-12 .. 2023-07-05 (NOT 2026 live data).
+- Source: user supplied XLSX (converted CSV), 23,248 rows / 113 markets / 30 varieties.
+- Records: 2026-01-01 .. 2026-12-31 (user's latest replacement; not a real-time feed).
 - Wholesale market average/min/max price, unit: 元/公斤 (yuan per kg).
 - No city column in the CSV: province/city are inferred from the market name
   with a conservative token dictionary; unknown markets stay province/city ''.
@@ -21,11 +21,14 @@ from typing import Any
 
 UNIT = "元/公斤"
 CSV_NAME = "2026全国各城市批发市场苹果价格信息.xlsx"
-NOTE = (
-    "用户提供的批发市场苹果价格表（.xlsx，已转成 CSV 供后端读取）；实际记录日期为 "
-    "2020-05-01 至 2023-07-05（文件名含 2026，但记录并非 2026 年实时行情）；"
-    "价格为批发市场均价，单位 元/公斤，不是产地收购价。"
-)
+
+
+def _note(data: dict[str, Any]) -> str:
+    return (
+        "用户提供的批发市场苹果价格表（.xlsx，已转成 CSV 供后端读取）；"
+        f"实际记录日期为 {data.get('date_min', '')} 至 {data.get('date_max', '')}；"
+        "价格为批发市场均价，单位 元/公斤，不是产地收购价。"
+    )
 
 SERVER_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE_DIR = SERVER_DIR.parent
@@ -358,12 +361,16 @@ def _load() -> dict[str, Any]:
     rows_by_mv: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     date_min = ""
     date_max = ""
+    today = datetime.now().date().isoformat()
     for raw in reader:
         market = str(raw.get("市场名称") or "").strip()
         variety = _norm_variety(raw.get("品种"))
         date = _parse_date(raw)
         avg = _to_float(raw.get("平均价格"))
         if not market or not variety or not date or avg is None:
+            continue
+        # 用户表格里可能包含未来日期（例如 12/31）；行情页不应把未来价格当“最新”。
+        if date > today:
             continue
         low = _to_float(raw.get("最低价格"))
         high = _to_float(raw.get("最高价格"))
@@ -461,7 +468,7 @@ def dataset_summary() -> dict[str, Any]:
         "date_max": data["date_max"],
         "latest_date": data["latest_date"],
         "unit": UNIT,
-        "note": NOTE,
+        "note": _note(data),
     }
 
 
@@ -575,8 +582,8 @@ def quotes(
     base["markets"] = []
     base["reason"] = ""
     base["warnings"] = [
-        "CSV 最新记录日期为 2023-07-05；文件名含 2026，但实际记录为 2020-05-01 至 2023-07-05，不是 2026 实时行情。",
-        "数据为批发市场均价（元/公斤），不是产地收购价；历史数据不代表当前收购价。",
+        f"用户数据表最新记录日期为 {data.get('latest_date') or data.get('date_max')}（记录范围 {data.get('date_min')} 至 {data.get('date_max')}）。",
+        "数据为批发市场均价（元/公斤），不是产地收购价；历史/数据表价格不代表当前各地实际收购价。",
     ]
 
     target_province, target_city, label = _resolve_location(region, city, province, address)

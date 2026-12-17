@@ -15,7 +15,7 @@
       <view class="engine__refresh" catchtap="onRefreshEngine">{{engine.loading ? '检测中…' : '刷新'}}</view>
     </view>
     <view wx:if="{{engine.mode === 'demo'}}" class="hero__tip">
-      当前未连接电脑端识别服务：示例照片可体验；真实识别请先启动 server\start.cmd，并检查「我的 → 服务器设置」中的地址。
+      {{engine.detail}}。示例照片可体验；若提示模型未加载，请关闭旧后端并双击「重启果识后端.cmd」。
     </view>
   </view>
 

@@ -1,4 +1,4 @@
-// Node 页面运行时测试：mock wx + Page，跑 agent / mine / sources / poster 生命周期与交互
+﻿// Node 页面运行时测试：mock wx + Page，跑 agent / mine / sources / poster 生命周期与交互
 // 覆盖：Appily 文案与兜底、示例记录只读上下文、mine 账号登录/同步/资料(头像+昵称)/清空/退出、sources 新分区、poster 双路径。
 // 运行：node tests/mp-agent-tools/test-pages-runtime.js
 const assert = require('assert');
@@ -920,7 +920,7 @@ function activityOf(id, plotId) {
     storageMod.set('settings', cleanSettings);
     void tokenBefore;
   });
-  await check('退出登录（二次确认）：清本机、重置 dev clientId、保留示例/字号/服务器地址；跳登录页且不自动重登', async () => {
+  await check('退出登录（二次确认）：清本机、保留 dev clientId、保留示例/字号/服务器地址；跳登录页且不自动重登', async () => {
     await setLocal({ settings: Object.assign({}, storageMod.get('settings', {}), { fontScale: 'large', apiBaseOverride: 'http://192.168.1.88:8787' }) });
     log.toast.length = 0;
     log.reLaunch.length = 0;
@@ -931,7 +931,7 @@ function activityOf(id, plotId) {
     assert.deepStrictEqual(log.reLaunch, ['/pages/login/index'], '退出后应 wx.reLaunch 登录页');
     assert.strictEqual(authSrv.loginCalls, loginCallsBeforeLogout, '退出后不应自动重登');
     assert.ok(!storageMod.get('auth', null), '应清除 auth');
-    assert.ok(!storageMod.get('authClientId', ''), 'dev 模式应重置 clientId');
+    assert.ok(storageMod.get('authClientId', ''), 'dev 模式退出应保留 clientId（否则原个人库会变成新账号）');
     assert.deepStrictEqual(storageMod.get('plots', []), []);
     assert.strictEqual(minePage.data.account.loggedIn, false);
     assert.strictEqual(minePage.data.account.badgeText, '未登录');
@@ -1362,4 +1362,5 @@ function activityOf(id, plotId) {
   console.error('页面运行时测试异常中止：', e);
   process.exit(1);
 });
+
 
