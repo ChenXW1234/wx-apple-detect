@@ -1,0 +1,77 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--plain loc-page">
+  <!-- 当前统一位置 -->
+  <view class="card current">
+    <view class="current__head">
+      <text class="current__title">当前位置</text>
+      <text class="current__badge current__badge--{{current.source}}">{{current.sourceLabel}}</text>
+    </view>
+    <view class="current__name">{{current.name}}</view>
+    <view wx:if="{{current.address}}" class="current__row">
+      <text class="current__label">地址</text>
+      <text class="current__value">{{current.address}}</text>
+    </view>
+    <view wx:if="{{current.city}}" class="current__row">
+      <text class="current__label">城市</text>
+      <text class="current__value">{{current.city}}</text>
+    </view>
+    <view wx:if="{{current.hasCoord}}" class="current__row">
+      <text class="current__label">坐标</text>
+      <text class="current__value num">{{current.coordText}}</text>
+    </view>
+    <view wx:if="{{current.regionLabel}}" class="current__row">
+      <text class="current__label">参考产区</text>
+      <text class="current__value">{{current.regionLabel}}</text>
+    </view>
+    <view wx:if="{{current.pendingAddress}}" class="current__warn">
+      地址暂未确认：可点「在地图上选择位置」确认地点，或重新定位。
+    </view>
+    <view wx:if="{{current.source === 'none'}}" class="current__warn">
+      还没有选择位置：从下面三种方式中任选一种，首页天气、行情参考与附近收购点将按它来展示。
+    </view>
+    <view wx:if="{{tip}}" class="current__tip">{{tip}}</view>
+  </view>
+
+  <!-- 方式 A / B -->
+  <view class="card actions">
+    <view class="action" bindtap="onUseGps" hover-class="action--hover">
+      <view class="action__body">
+        <view class="action__title">{{locating ? '正在定位…' : '使用当前位置（GPS）'}}</view>
+        <view class="action__desc">授权后自动定位；地址解析失败时可在地图上确认位置</view>
+      </view>
+      <view class="arrow"></view>
+    </view>
+    <view class="action" bindtap="onChooseMap" hover-class="action--hover">
+      <view class="action__body">
+        <view class="action__title">{{choosing ? '正在打开地图…' : '在地图上选择位置'}}</view>
+        <view class="action__desc">不限城市/产区；手动选点更准确，适合果园或收购点定位</view>
+      </view>
+      <view class="arrow"></view>
+    </view>
+  </view>
+
+  <!-- 方式 C：预设产区 -->
+  <view class="card presets">
+    <view class="presets__head">
+      <view class="presets__title">选择预设产区</view>
+      <view class="presets__desc">没有定位或想按参考产区查看时使用；仅参考位置，不是实时定位</view>
+    </view>
+    <view class="preset-grid">
+      <view
+        wx:for="{{presets}}"
+        wx:key="key"
+        class="preset {{item.selected ? 'preset--active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onPickRegion"
+        hover-class="preset--hover"
+      >
+        <view class="preset__name">{{item.name}}</view>
+        <view class="preset__market">{{item.market}}</view>
+        <view wx:if="{{item.selected}}" class="preset__tag">当前</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip tip--quiet">{{note}}</view>
+  <view class="safe-bottom"></view>
+</view>

@@ -1,0 +1,307 @@
+{
+ "yantai_fuji": {
+  "ok": true,
+  "supported": true,
+  "location": {
+   "province": "山东省",
+   "city": "烟台市",
+   "label": "烟台市",
+   "match_level": "province"
+  },
+  "reason": "",
+  "selected": {
+   "market": "青岛市城阳蔬菜水产品批发市场",
+   "province": "山东省",
+   "city": "青岛市",
+   "latest": {
+    "date": "2023-07-05",
+    "avg": 10.6,
+    "min": 9.0,
+    "max": 11.0,
+    "unit": "元/公斤"
+   },
+   "previous": {
+    "date": "2023-07-04",
+    "avg": 10.6,
+    "min": 9.0,
+    "max": 11.0
+   },
+   "change": {
+    "amount": 0.0,
+    "pct": 0.0
+   },
+   "history_len": 30
+  },
+  "markets": [
+   "青岛市城阳蔬菜水产品批发市场",
+   "济南堤口果品批发市场",
+   "滕州市农副产品物流中心有限公司",
+   "青岛抚顺路蔬菜副食品批发",
+   "山东威海市农副产品批发市场"
+  ],
+  "dataset": {
+   "row_count": 9958,
+   "market_count": 111,
+   "date_min": "2020-05-01",
+   "date_max": "2023-07-05",
+   "unit": "元/公斤"
+  }
+ },
+ "linyi_fuji": {
+  "ok": true,
+  "supported": true,
+  "location": {
+   "province": "山西省",
+   "city": "运城市",
+   "label": "运城市",
+   "match_level": "province"
+  },
+  "reason": "",
+  "selected": {
+   "market": "山西省太原市河西农副产品市场",
+   "province": "山西省",
+   "city": "太原市",
+   "latest": {
+    "date": "2021-11-17",
+    "avg": 3.0,
+    "min": 2.2,
+    "max": 3.8,
+    "unit": "元/公斤"
+   },
+   "previous": {
+    "date": "2021-10-23",
+    "avg": 3.6,
+    "min": 2.7,
+    "max": 4.5
+   },
+   "change": {
+    "amount": -0.6,
+    "pct": -16.67
+   },
+   "history_len": 30
+  },
+  "markets": [
+   "山西省太原市河西农副产品市场",
+   "山西太原丈子头农产品物流",
+   "山西晋城绿欣农产品批发交",
+   "山西省长治市紫坊农产品综",
+   "山西汾阳市晋阳农副产品批"
+  ],
+  "dataset": {
+   "row_count": 9958,
+   "market_count": 111,
+   "date_min": "2020-05-01",
+   "date_max": "2023-07-05",
+   "unit": "元/公斤"
+  }
+ },
+ "jinan_fuji": {
+  "ok": true,
+  "supported": true,
+  "location": {
+   "province": "山东省",
+   "city": "济南市",
+   "label": "济南市",
+   "match_level": "city"
+  },
+  "reason": "",
+  "selected": {
+   "market": "济南堤口果品批发市场",
+   "province": "山东省",
+   "city": "济南市",
+   "latest": {
+    "date": "2022-01-10",
+    "avg": 3.0,
+    "min": 2.0,
+    "max": 5.0,
+    "unit": "元/公斤"
+   },
+   "previous": {
+    "date": "2022-01-07",
+    "avg": 3.0,
+    "min": 2.0,
+    "max": 5.0
+   },
+   "change": {
+    "amount": 0.0,
+    "pct": 0.0
+   },
+   "history_len": 30
+  },
+  "markets": [
+   "济南堤口果品批发市场",
+   "济南堤口果品批发发展有限",
+   "青岛市城阳蔬菜水产品批发市场",
+   "滕州市农副产品物流中心有限公司",
+   "青岛抚顺路蔬菜副食品批发"
+  ],
+  "dataset": {
+   "row_count": 9958,
+   "market_count": 111,
+   "date_min": "2020-05-01",
+   "date_max": "2023-07-05",
+   "unit": "元/公斤"
+  }
+ },
+ "beijing_huaniu": {
+  "ok": true,
+  "supported": true,
+  "location": {
+   "province": "北京市",
+   "city": "北京市",
+   "label": "北京市",
+   "match_level": "city"
+  },
+  "reason": "",
+  "selected": {
+   "market": "北京京丰岳各庄农副产品批发市场中心",
+   "province": "北京市",
+   "city": "北京市",
+   "latest": {
+    "date": "2023-07-04",
+    "avg": 5.5,
+    "min": 4.5,
+    "max": 6.0,
+    "unit": "元/公斤"
+   },
+   "previous": {
+    "date": "2023-06-30",
+    "avg": 5.0,
+    "min": 4.0,
+    "max": 6.0
+   },
+   "change": {
+    "amount": 0.5,
+    "pct": 10.0
+   },
+   "history_len": 30
+  },
+  "markets": [
+   "北京京丰岳各庄农副产品批发市场中心",
+   "北京大洋路农副产品批发市场"
+  ],
+  "dataset": {
+   "row_count": 9958,
+   "market_count": 111,
+   "date_min": "2020-05-01",
+   "date_max": "2023-07-05",
+   "unit": "元/公斤"
+  }
+ },
+ "venus": {
+  "ok": true,
+  "supported": false,
+  "location": {
+   "province": "山东省",
+   "city": "烟台市",
+   "label": "烟台市",
+   "match_level": "national"
+  },
+  "reason": "CSV 中没有「维纳斯黄金」的苹果价格记录；可换选：富士、花牛、金帅、蛇果、黄香蕉、青苹果、国光、伏苹果 等",
+  "selected": null,
+  "markets": [],
+  "dataset": {
+   "row_count": 9958,
+   "market_count": 111,
+   "date_min": "2020-05-01",
+   "date_max": "2023-07-05",
+   "unit": "元/公斤"
+  }
+ },
+ "national_gala": {
+  "ok": true,
+  "supported": true,
+  "location": {
+   "province": "",
+   "city": "",
+   "label": "全国",
+   "match_level": "national"
+  },
+  "reason": "未匹配到用户位置所在城市/省份的行情，以下为全国 CSV 市场中最新记录（非本地行情）。",
+  "selected": {
+   "market": "青岛市城阳蔬菜水产品批发市场",
+   "province": "山东省",
+   "city": "青岛市",
+   "latest": {
+    "date": "2023-07-05",
+    "avg": 7.6,
+    "min": 6.0,
+    "max": 8.0,
+    "unit": "元/公斤"
+   },
+   "previous": {
+    "date": "2023-07-03",
+    "avg": 7.6,
+    "min": 6.0,
+    "max": 8.0
+   },
+   "change": {
+    "amount": 0.0,
+    "pct": 0.0
+   },
+   "history_len": 30
+  },
+  "markets": [
+   "青岛市城阳蔬菜水产品批发市场",
+   "牡丹江地利农副产品有限公司",
+   "两湖绿谷物流股份有限公司",
+   "无锡锡澄果品批发交易市场",
+   "河南南阳果品批发交易中心"
+  ],
+  "dataset": {
+   "row_count": 9958,
+   "market_count": 111,
+   "date_min": "2020-05-01",
+   "date_max": "2023-07-05",
+   "unit": "元/公斤"
+  }
+ },
+ "fuji_csv": {
+  "ok": true,
+  "supported": true,
+  "location": {
+   "province": "山东省",
+   "city": "烟台市",
+   "label": "烟台市",
+   "match_level": "province"
+  },
+  "reason": "",
+  "selected": {
+   "market": "青岛市城阳蔬菜水产品批发市场",
+   "province": "山东省",
+   "city": "青岛市",
+   "latest": {
+    "date": "2023-07-05",
+    "avg": 10.6,
+    "min": 9.0,
+    "max": 11.0,
+    "unit": "元/公斤"
+   },
+   "previous": {
+    "date": "2023-07-04",
+    "avg": 10.6,
+    "min": 9.0,
+    "max": 11.0
+   },
+   "change": {
+    "amount": 0.0,
+    "pct": 0.0
+   },
+   "history_len": 30
+  },
+  "markets": [
+   "青岛市城阳蔬菜水产品批发市场",
+   "济南堤口果品批发市场",
+   "滕州市农副产品物流中心有限公司",
+   "青岛抚顺路蔬菜副食品批发",
+   "山东威海市农副产品批发市场"
+  ],
+  "dataset": {
+   "row_count": 9958,
+   "market_count": 111,
+   "date_min": "2020-05-01",
+   "date_max": "2023-07-05",
+   "unit": "元/公斤"
+  }
+ }
+}

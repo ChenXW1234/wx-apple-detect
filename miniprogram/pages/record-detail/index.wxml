@@ -1,0 +1,173 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--plain">
+  <!-- 首次加载骨架 -->
+  <block wx:if="{{loading && !loaded}}">
+    <view class="card skeleton">
+      <view class="loading-line skeleton__hero"></view>
+    </view>
+    <view class="card skeleton">
+      <view class="loading-line skeleton__line" style="width: 46%"></view>
+      <view class="loading-line skeleton__line" style="width: 88%"></view>
+      <view class="loading-line skeleton__line" style="width: 66%"></view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 示例记录只读提示 -->
+    <view wx:if="{{isDemo}}" class="demo-banner">
+      <view class="demo-banner__badge">示例记录 · 只读</view>
+      <view class="demo-banner__text">这条记录是内置示例，不写入本机存储、不计入你的统计；去识别一次即可生成属于你的记录。</view>
+    </view>
+
+    <!-- 图片 + 检测叠加框 -->
+    <view class="card hero">
+      <view class="hero__wrap">
+        <detect-overlay
+          image="{{record.image}}"
+          image-width="{{record.imageWidth}}"
+          image-height="{{record.imageHeight}}"
+          detections="{{record.detections}}"
+          active="{{showOverlay}}"
+          bindpreview="onPreviewImage"
+        />
+        <view class="hero__badge">{{engineText}}</view>
+      </view>
+      <view class="hero__foot">
+        <view class="hero__legend">
+          <view class="hero__legend-item"><view class="dot dot--unripe"></view><text>未熟</text></view>
+          <view class="hero__legend-item"><view class="dot dot--mature"></view><text>适熟</text></view>
+          <view class="hero__legend-item"><view class="dot dot--overripe"></view><text>过熟</text></view>
+        </view>
+        <view class="hero__tools">
+          <text class="hero__tool" bindtap="onToggleOverlay">{{showOverlay ? '隐藏检测框' : '显示检测框'}}</text>
+          <text class="hero__tool" bindtap="onPreviewImage">查看原图</text>
+        </view>
+      </view>
+      <view class="hero__meta">
+        <text class="hero__meta-main">{{record.plotName}} · {{record.varietyName}}{{record.samplingArea ? " · " + record.samplingArea : ""}}</text>
+        <text class="hero__meta-time num">{{timeText}}</text>
+      </view>
+    </view>
+
+    <!-- 统计 -->
+    <view class="card stats">
+      <view class="stats__top">
+        <ring-chart size="{{132}}" segments="{{ringSegments}}" center-text="{{matureText}}" sub-text="适熟" />
+        <view class="stats__list">
+          <view class="stats__item">
+            <text class="stats__label">总果数</text>
+            <text class="stats__value num">{{totalText}} 个</text>
+          </view>
+          <view class="stats__item">
+            <text class="stats__label">预估产量</text>
+            <text class="stats__value num">{{yieldText}}</text>
+          </view>
+          <view class="stats__item">
+            <text class="stats__label">平均单果重</text>
+            <text class="stats__value num">{{avgWeightText}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="divider"></view>
+      <grade-bar counts="{{record.counts}}" total="{{record.total}}" />
+    </view>
+
+    <!-- 建议快照 -->
+    <view class="card advice">
+      <block wx:if="{{hasAdvice}}">
+        <view class="advice__head">
+          <view class="advice__head-main">
+            <view class="advice__kicker">采摘建议</view>
+            <view class="advice__title">{{adviceTitle}}</view>
+          </view>
+          <view wx:if="{{confidenceText}}" class="advice__conf">置信度 {{confidenceText}}</view>
+        </view>
+        <view wx:if="{{adviceDays}}" class="advice__window">
+          <text class="advice__window-label">建议采摘窗口</text>
+          <text class="advice__window-value">{{adviceDays}}</text>
+        </view>
+        <view class="advice__summary">{{adviceSummary}}</view>
+
+        <block wx:if="{{evidence.length}}">
+          <view class="advice__label">依据</view>
+          <view class="advice__line" wx:for="{{evidence}}" wx:key="*this">· {{item}}</view>
+        </block>
+
+        <block wx:if="{{risks.length}}">
+          <view class="advice__label advice__label--warn">风险</view>
+          <view class="advice__line advice__line--warn" wx:for="{{risks}}" wx:key="*this">· {{item}}</view>
+        </block>
+
+        <block wx:if="{{actions.length}}">
+          <view class="advice__label advice__label--ok">下一步</view>
+          <view class="advice__action" wx:for="{{actions}}" wx:key="text">
+            <text class="advice__action-idx">{{index + 1}}</text>
+            <text class="advice__action-text">{{item.text}}</text>
+            <text wx:if="{{item.deadline}}" class="advice__action-deadline">{{item.deadline}}</text>
+          </view>
+        </block>
+      </block>
+      <view wx:else class="advice__empty">
+        <text>这条记录没有保存建议快照，可对同一地块重新识别获取最新建议。</text>
+        <view class="btn-text" bindtap="onReDetect">去识别 ›</view>
+      </view>
+    </view>
+
+    <!-- 地块信息 -->
+    <view class="card plot">
+      <section-head
+        title="地块信息"
+        action-text="{{!isDemo && record.plotId && plot ? '查看地块 ›' : ''}}"
+        bindaction="onOpenPlot"
+      />
+      <block wx:if="{{plot}}">
+        <view class="plot__name">
+          <text>{{plot.name}}</text>
+          <text wx:if="{{isDemo}}" class="plot__demo-tag">示例地块 · 仅供演示</text>
+        </view>
+        <view class="plot__rows">
+          <view class="plot__row"><text class="plot__label">品种</text><text class="plot__value">{{plot.varietyName}}</text></view>
+          <view class="plot__row"><text class="plot__label">地区</text><text class="plot__value">{{plot.regionName}}</text></view>
+          <view class="plot__row"><text class="plot__label">树龄 / 面积</text><text class="plot__value">{{plot.treeAge}} 年 · {{plotAreaText}} 亩</text></view>
+          <view class="plot__row"><text class="plot__label">株数</text><text class="plot__value">{{plot.treeCount}} 株</text></view>
+          <view class="plot__row"><text class="plot__label">预计产量</text><text class="plot__value">{{plotYieldText}}</text></view>
+        </view>
+      </block>
+      <view wx:else class="plot__missing">
+        <text>{{isDemo ? '示例记录未关联地块。' : '该记录未关联地块或地块已删除，识别记录仍保留。'}}</text>
+        <view class="btn-text" bindtap="onGoOrchard">去创建地块 ›</view>
+      </view>
+    </view>
+
+    <!-- 操作：示例记录隐藏删除/分享海报，保留问 Appily -->
+    <view class="actions">
+      <view class="btn-primary btn-primary--block" bindtap="onAskAgent">问 Appily：这周能不能摘？</view>
+      <block wx:if="{{!isDemo}}">
+        <view class="grid-2 mt-24">
+          <view class="btn-ghost" bindtap="onSharePoster">分享海报</view>
+          <view class="btn-ghost" bindtap="onReDetect">再识别一次</view>
+        </view>
+        <view class="btn-danger-text" bindtap="onDelete">删除这条记录</view>
+      </block>
+      <block wx:else>
+        <view class="btn-ghost btn-ghost--block mt-24" bindtap="onReDetect">再识别一次，生成我的记录</view>
+        <view class="demo-note">示例记录只读：不支持删除与生成分享海报；问 Appily 仍可用，去识别后可保存属于你的记录。</view>
+      </block>
+    </view>
+
+    <!-- 页脚信息 -->
+    <view class="foot">
+      <view class="foot__row">
+        <text>{{engineText}}</text>
+        <text>{{sourceText}}录入</text>
+        <text wx:if="{{elapsedText}}">{{elapsedText}}</text>
+      </view>
+      <view class="foot__row">
+        <text>照片尺寸 {{record.imageWidth}} × {{record.imageHeight}}</text>
+        <text>{{isDemo ? '示例记录不写入本机存储' : '识别记录保存在本机'}}</text>
+      </view>
+      <view class="foot__note">识别与建议为辅助决策，实际采摘请结合田间抽样与果商验货。</view>
+    </view>
+    <view class="safe-bottom"></view>
+  </block>
+</view>

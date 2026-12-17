@@ -1,0 +1,261 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<!-- pages/sources/index.wxml — 数据来源与说明 -->
+<view class="page page--plain sources">
+  <!-- 引言 -->
+  <view class="hero">
+    <view class="hero__title">数据来源与说明</view>
+    <view class="hero__desc">果识把「识别 → 天气 → 行情 → 建议」的每个数字都写清来源与口径，方便你判断能不能直接用。</view>
+    <view class="hero__chips">
+      <view class="pill">示例数据</view>
+      <view class="pill pill--line">本地 / 端侧推理</view>
+      <view class="pill pill--line">v{{version}}</view>
+    </view>
+  </view>
+
+  <!-- 识别模型 -->
+  <view class="section">
+    <section-head title="识别模型" desc="YOLO11n 单阶段：检测 + 成熟度分类（旧两阶段可选）" />
+    <view class="card">
+      <view class="dataset">
+        <view class="dataset__item" wx:for="{{model.dataset}}" wx:key="label">
+          <view class="dataset__value num">{{item.value}}</view>
+          <view class="dataset__label">{{item.label}}</view>
+        </view>
+      </view>
+      <view class="tag-line">
+        <text class="tag">类别</text>
+        <text class="tag-line__text">{{model.classes[0]}} · {{model.classes[1]}} · {{model.classes[2]}}</text>
+      </view>
+
+      <view class="metric-grid">
+        <view class="metric" wx:for="{{model.metrics}}" wx:key="key">
+          <view class="metric__label">{{item.label}}</view>
+          <view class="metric__value num">{{item.value}}</view>
+          <view class="metric__desc">{{item.desc}}</view>
+        </view>
+      </view>
+
+      <view class="pipeline">
+        <view class="pipe" wx:for="{{model.pipeline}}" wx:key="step">
+          <view class="pipe__step">{{item.step}}</view>
+          <view class="pipe__body">
+            <view class="pipe__title">{{item.title}}</view>
+            <view class="pipe__desc">{{item.desc}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="note">指标来源：新模型第 50 轮验证集（126 张近景图）；旧两阶段/大场景数据指标见 docs/VERIFICATION.md。新模型在 1080p 大场景果园图上漏检较多，实际使用请优先近景拍摄或重新训练。</view>
+
+      <view class="latency">
+        <view class="latency__title">推理延迟</view>
+        <view class="latency__text">{{model.latency}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 天气 -->
+  <view class="section">
+    <section-head title="天气数据" desc="和风天气经本机后端 · 失败降级示例数据" />
+    <view class="card">
+      <view class="source-row">
+        <view class="source-row__label">数据状态</view>
+        <view class="pill pill--gold">{{weather.source}}</view>
+      </view>
+      <view class="para">{{weather.intro}}</view>
+      <view class="kv">
+        <view class="kv__label">字段口径</view>
+        <view class="kv__value">{{weather.fields}}</view>
+      </view>
+      <view class="sub-title">接入真实天气</view>
+      <view class="step" wx:for="{{weather.plan}}" wx:key="*this" wx:for-index="idx">
+        <view class="step__num">{{idx + 1}}</view>
+        <view class="step__text">{{item}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">预留数据源</view>
+        <view class="kv__value">{{weather.keywords}}</view>
+      </view>
+    </view>
+  </view>
+
+
+  <!-- 附近收购点 -->
+  <view class="section">
+    <section-head title="附近收购点" desc="高德地图 Web 服务经本机后端 · 失败降级示例数据" />
+    <view class="card">
+      <view class="source-row">
+        <view class="source-row__label">数据状态</view>
+        <view class="pill pill--gold">{{geo.source}}</view>
+      </view>
+      <view class="para">{{geo.intro}}</view>
+      <view class="kv">
+        <view class="kv__label">字段口径</view>
+        <view class="kv__value">{{geo.fields}}</view>
+      </view>
+      <view class="sub-title">使用方式</view>
+      <view class="step" wx:for="{{geo.plan}}" wx:key="*this" wx:for-index="idx">
+        <view class="step__num">{{idx + 1}}</view>
+        <view class="step__text">{{item}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">数据来源</view>
+        <view class="kv__value">{{geo.keywords}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 价格 -->
+  <view class="section">
+    <section-head title="行情数据" desc="当前为示例批发价，预留真实接口" />
+    <view class="card">
+      <view class="source-row">
+        <view class="source-row__label">数据状态</view>
+        <view class="pill pill--gold">{{price.source}}</view>
+      </view>
+      <view class="para">{{price.intro}}</view>
+      <view class="kv">
+        <view class="kv__label">价格口径</view>
+        <view class="kv__value">{{price.caliber}}</view>
+      </view>
+      <view class="sub-title">接入真实行情</view>
+      <view class="step" wx:for="{{price.plan}}" wx:key="*this" wx:for-index="idx">
+        <view class="step__num">{{idx + 1}}</view>
+        <view class="step__text">{{item}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">预留数据源</view>
+        <view class="kv__value">{{price.keywords}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 建议算法 -->
+  <view class="section">
+    <section-head title="农事建议算法" desc="规则透明，阈值可查" />
+    <view class="card">
+      <view class="rule" wx:for="{{algo.rules}}" wx:key="label">
+        <view class="rule__label">{{item.label}}</view>
+        <view class="rule__value">{{item.value}}</view>
+      </view>
+      <view class="disclaimer">
+        <view class="disclaimer__title">免责声明</view>
+        <view class="disclaimer__text">{{algo.disclaimer}}</view>
+      </view>
+    </view>
+  </view>
+
+
+  <!-- 适老化：语音 -->
+  <view class="section">
+    <section-head title="语音播报与语音提问" desc="适老化：降低文字阅读门槛" />
+    <view class="card">
+      <view class="source-row">
+        <view class="source-row__label">技术方案</view>
+        <view class="pill pill--gold">{{elderly.voice.source}}</view>
+      </view>
+      <view class="para">{{elderly.voice.intro}}</view>
+      <view class="kv">
+        <view class="kv__label">覆盖能力</view>
+        <view class="kv__value">{{elderly.voice.fields}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">环境依赖</view>
+        <view class="kv__value">{{elderly.voice.note}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 适老化：字号 -->
+  <view class="section">
+    <section-head title="文字大小" desc="适老化：全局字号一键切换" />
+    <view class="card">
+      <view class="para">{{elderly.font.intro}}</view>
+      <view class="kv">
+        <view class="kv__label">入口</view>
+        <view class="kv__value">我的 → 文字大小（小 / 默认 / 大），切换后全项目页面立即生效。</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 账号与个人数据 -->
+  <view class="section">
+    <section-head title="账号与个人数据" desc="登录身份 · 一人一库 · 你的数据你做主" />
+    <view class="card">
+      <view class="source-row">
+        <view class="source-row__label">登录与存储</view>
+        <view class="pill pill--gold">{{account.source}}</view>
+      </view>
+      <view class="para">{{account.intro}}</view>
+      <view class="privacy-item" wx:for="{{account.points}}" wx:key="*this">
+        <view class="privacy-item__dot"></view>
+        <view class="privacy-item__text">{{item}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">同步接口</view>
+        <view class="kv__value">{{account.server}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">安全与密钥</view>
+        <view class="kv__value">{{account.security}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 位置与高德地图 -->
+  <view class="section">
+    <section-head title="位置与高德地图" desc="仅在你主动选择时使用位置" />
+    <view class="card">
+      <view class="para">{{location.intro}}</view>
+      <view class="privacy-item" wx:for="{{location.points}}" wx:key="*this">
+        <view class="privacy-item__dot"></view>
+        <view class="privacy-item__text">{{item}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">微信权限</view>
+        <view class="kv__value">{{location.wechat}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 隐私 -->
+  <view class="section">
+    <section-head title="隐私与数据" desc="照片默认不离开手机" />
+    <view class="card">
+      <view class="privacy-item" wx:for="{{privacy.points}}" wx:key="*this">
+        <view class="privacy-item__dot"></view>
+        <view class="privacy-item__text">{{item}}</view>
+      </view>
+      <view class="kv">
+        <view class="kv__label">一键清除</view>
+        <view class="kv__value">{{privacy.clearPath}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 版本 -->
+  <view class="section">
+    <section-head title="版本信息" desc="演示版" />
+    <view class="card">
+      <view class="ver-row">
+        <text class="ver-row__label">应用版本</text>
+        <text class="ver-row__value">v{{version}}</text>
+      </view>
+      <view class="ver-row">
+        <text class="ver-row__label">演示数据版本</text>
+        <text class="ver-row__value">seed v{{seedVersion}}</text>
+      </view>
+      <view class="ver-row">
+        <text class="ver-row__label">推理服务</text>
+        <text class="ver-row__value">{{api.enabled ? api.baseUrl : '未启用'}}</text>
+      </view>
+      <view class="ver-row">
+        <text class="ver-row__label">应用名称</text>
+        <text class="ver-row__value">{{fullName}}</text>
+      </view>
+      <view class="ver-foot">{{copyright}}</view>
+    </view>
+  </view>
+
+  <view class="footer-note">果识 · {{slogan}}</view>
+</view>

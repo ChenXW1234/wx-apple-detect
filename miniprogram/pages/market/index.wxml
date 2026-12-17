@@ -1,0 +1,266 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--tab market">
+  <!-- 加载骨架 -->
+  <block wx:if="{{loading && !ready}}">
+    <view class="card">
+      <view class="loading-line skeleton__line" style="width: 40%"></view>
+      <view class="loading-line skeleton__line" style="width: 82%"></view>
+      <view class="loading-line skeleton__line" style="width: 64%"></view>
+    </view>
+    <view class="card mt-24">
+      <view class="loading-line skeleton__line" style="width: 52%"></view>
+      <view class="loading-line skeleton__line" style="width: 90%"></view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 当前设备/统一位置（行情按这里匹配附近市场） -->
+    <view class="loc-card card" hover-class="hover" bindtap="onOpenLocation">
+      <view class="loc-card__icon">📍</view>
+      <view class="loc-card__main">
+        <view class="loc-card__title">{{locationCard.title}}</view>
+        <view class="loc-card__sub">{{locationCard.sub}}</view>
+      </view>
+      <view class="loc-card__go">更改 ›</view>
+    </view>
+
+    <!-- 地区 / 品种 选择（常显） -->
+    <view class="filters">
+      <picker mode="selector" range="{{regionNames}}" value="{{regionIndex}}" bindchange="onRegionChange">
+        <view class="filter" hover-class="hover">
+          <text class="filter__pin">📍</text>{{realMode ? realFilterTitle : (regionTitle || region.name)}}<text class="filter__caret">▾</text>
+        </view>
+      </picker>
+      <picker wx:if="{{!realMode}}" mode="selector" range="{{varietyNames}}" value="{{varietyIndex}}" bindchange="onVarietyChange">
+        <view class="filter filter--ghost" hover-class="hover">{{varietyName}}<text class="filter__caret">▾</text></view>
+      </picker>
+    </view>
+
+    <!-- 真实行情：用户提供的批发市场数据表（.xlsx） + 设备/统一位置 -->
+    <view class="real" wx:if="{{realMode}}">
+      <view wx:if="{{realLoading}}" class="card mt-24">
+        <view class="loading-line skeleton__line" style="width: 52%"></view>
+        <view class="loading-line skeleton__line" style="width: 88%"></view>
+        <view class="real-loading__text">正在读取你提供的批发市场数据…</view>
+      </view>
+      <view wx:elif="{{realError}}" class="card mt-24">
+        <view class="real-error__title">行情数据加载失败</view>
+        <view class="real-error__desc">{{realError}}</view>
+        <view class="real-error__actions">
+          <view class="btn-primary real-error__btn" bindtap="onRealRetry">重试</view>
+          <view class="btn-ghost real-error__btn" bindtap="onOpenLocation">设置位置</view>
+        </view>
+      </view>
+      <block wx:elif="{{real}}">
+        <view wx:if="{{real.empty}}" class="card mt-24">
+          <view class="real-error__title">{{real.emptyTitle}}</view>
+          <view class="real-error__desc">{{real.reason}}</view>
+          <view class="real-error__actions">
+            <view class="btn-primary real-error__btn" bindtap="onRealRetry">重试</view>
+            <view class="btn-ghost real-error__btn" bindtap="onOpenLocation">设置位置</view>
+          </view>
+        </view>
+        <block wx:else>
+          <view class="real-variety">
+            <text class="real-variety__label">苹果种类（来自数据表）</text>
+            <picker mode="selector" range="{{realVarietyNames}}" value="{{realVarietyIndex}}" bindchange="onRealVarietyChange">
+              <view class="real-variety__pick">{{realVarietyName}}<text class="filter__caret">▾</text></view>
+            </picker>
+          </view>
+          <view class="price-hero">
+            <view class="price-hero__head">
+              <view class="price-hero__names">
+                <view class="price-hero__name">{{real.varietyName}} 批发均价 · {{real.selected.place}}</view>
+                <view class="price-hero__ref">真实数据</view>
+              </view>
+              <view class="pill pill--line">{{real.selected.unit}}</view>
+            </view>
+            <view class="price-hero__main">
+              <view class="price-hero__value">
+                <text class="big-num">{{real.selected.avgText}}</text>
+                <text class="unit">{{real.selected.unit}}</text>
+              </view>
+              <view class="price-hero__change">
+                <text class="price-hero__pill">最低 {{real.selected.minText}} / 最高 {{real.selected.maxText}}</text>
+              </view>
+            </view>
+            <view class="price-hero__meta">{{real.selected.market}} · 数据日期 {{real.selected.date}}</view>
+            <view wx:if="{{real.selected.jinText}}" class="real-jin">{{real.selected.jinText}}</view>
+            <view class="price-hero__hint">{{real.selected.matchNote}}</view>
+            <view class="price-hero__trend">{{real.selected.changeText}}</view>
+            <view class="price-hero__speak" hover-class="hover" bindtap="onSpeakPrice">{{voicePlaying ? '⏹ 停止播报' : '🔊 播报行情'}}</view>
+          </view>
+
+          <view wx:if="{{real.hasChart}}" class="card chart-card">
+            <view class="chart-card__head">
+              <view class="chart-card__title">历史批发价走势 · {{real.varietyName}} · {{real.selected.market}}</view>
+            </view>
+            <view class="chart-card__legend">
+              <text class="legend__line"></text>
+              <text class="legend__text">元/公斤（真实历史记录）</text>
+            </view>
+            <line-chart
+              history="{{real.chart.history}}"
+              labels="{{real.chart.labels}}"
+              height="{{220}}"
+              digits="{{2}}"
+              color="#2F7A45"
+              unit=""
+            />
+          </view>
+          <view wx:else class="card mt-24">
+            <view class="real-empty__desc">该市场/品种在数据表中只有一条记录，暂无可绘制的历史走势。</view>
+          </view>
+
+          <view wx:if="{{real.stats.length}}" class="card stats">
+            <view class="stats__cell" wx:for="{{real.stats}}" wx:key="label">
+              <view class="stats__v num">{{item.value}}</view>
+              <view class="stats__k">{{item.label}}</view>
+            </view>
+          </view>
+
+          <view class="section">
+            <section-head title="附近市场（按你的位置优先）" desc="真实批发市场：同城优先、同省其次、否则全国最新" />
+            <view class="card markets">
+              <view class="mkt" wx:for="{{real.markets}}" wx:key="name">
+                <view class="mkt__main">
+                  <view class="mkt__name">{{item.name}}</view>
+                  <view class="mkt__tag">{{item.place}} · {{item.date}}{{item.isSelected ? ' · 当前展示' : ''}}</view>
+                </view>
+                <view class="mkt__price num">{{item.priceText}}</view>
+                <view class="mkt__diff">{{item.unit}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="card real-source">
+            <view class="real-source__head" bindtap="onToggleSource" hover-class="hover">
+              <view class="real-source__title">数据来源与口径</view>
+              <view class="real-source__toggle">{{sourceExpanded ? '收起 ▲' : '展开 ▼'}}</view>
+            </view>
+            <view wx:if="{{sourceExpanded}}" class="real-source__body">
+              <view class="real-source__line">数据表：{{real.dataset.name}}</view>
+              <view class="real-source__line">记录范围：{{real.dataset.date_min}} 至 {{real.dataset.date_max}} · 有效记录 {{real.dataset.row_count}} 条 · {{real.dataset.market_count}} 个市场 · {{real.dataset.variety_count}} 个苹果种类 · 单位 {{real.dataset.unit}}</view>
+              <view class="real-source__line">{{real.dataset.note}}</view>
+              <view class="real-source__warn" wx:for="{{real.warnings}}" wx:key="*this">· {{item}}</view>
+            </view>
+            <view wx:else class="real-source__summary">{{real.dataset.name}} · 实际记录 {{real.dataset.date_min}} 至 {{real.dataset.date_max}} · 批发市场价（{{real.dataset.unit}}，非产地收购价）· 点击展开</view>
+          </view>
+        </block>
+      </block>
+    </view>
+
+    <block wx:if="{{!realMode && price}}">
+      <!-- 当前价大卡 -->
+      <view class="price-hero">
+        <view class="price-hero__head">
+          <view class="price-hero__names">
+            <view class="price-hero__name">{{price.varietyName}} · {{price.regionName}}</view>
+            <view wx:if="{{referenceBadge}}" class="price-hero__ref">{{referenceBadge}}</view>
+          </view>
+          <view class="pill pill--line">{{price.unit}}</view>
+        </view>
+        <view class="price-hero__main">
+          <view class="price-hero__value">
+            <text class="big-num {{price.dirClass}}">{{price.currentText}}</text>
+            <text class="unit">{{price.unit}}</text>
+          </view>
+          <view class="price-hero__change">
+            <text class="price-hero__pill {{price.dirClass}}">{{price.changePillText}}</text>
+            <text class="price-hero__line">{{price.changeLine}}</text>
+          </view>
+        </view>
+        <view class="price-hero__meta">{{price.marketName}} · 更新于 {{price.updatedAt}}</view>
+        <view wx:if="{{referenceHint}}" class="price-hero__hint">{{referenceHint}}</view>
+        <view class="price-hero__trend">{{price.trendText}}</view>
+        <view class="price-hero__speak" hover-class="hover" bindtap="onSpeakPrice">{{voicePlaying ? '⏹ 停止播报' : '🔊 播报行情'}}</view>
+      </view>
+
+      <!-- 走势图 -->
+      <view class="card chart-card">
+        <view class="chart-card__head">
+          <view class="chart-card__title">近 14 天走势 · 未来 7 天预测</view>
+        </view>
+        <view class="chart-card__legend">
+          <text class="legend__line"></text>
+          <text class="legend__text">历史</text>
+          <text class="legend__dash"></text>
+          <text class="legend__text">预测</text>
+        </view>
+        <line-chart
+          history="{{price.chart.history}}"
+          forecast="{{price.chart.forecast}}"
+          labels="{{price.chart.labels}}"
+          height="{{220}}"
+          digits="{{2}}"
+          color="#2F7A45"
+          unit=""
+        />
+      </view>
+
+      <!-- 周统计 -->
+      <view class="card stats">
+        <view class="stats__cell">
+          <view class="stats__v num">{{price.summary.weekAvgText}}</view>
+          <view class="stats__k">周均价</view>
+        </view>
+        <view class="stats__cell">
+          <view class="stats__v num">{{price.summary.weekHighText}}</view>
+          <view class="stats__k">周最高</view>
+        </view>
+        <view class="stats__cell">
+          <view class="stats__v num">{{price.summary.weekLowText}}</view>
+          <view class="stats__k">周最低</view>
+        </view>
+        <view class="stats__cell">
+          <view class="stats__v num {{price.summary.momClass}}">{{price.summary.momText}}</view>
+          <view class="stats__k">较 7 天前</view>
+        </view>
+      </view>
+
+      <!-- 未来 7 天预测列表 -->
+      <view class="section">
+        <section-head title="未来 7 天预测" desc="按当前行情模型推算，仅供参考" />
+        <view class="card forecast-strip">
+          <view class="fc-col" wx:for="{{price.forecastRows}}" wx:key="date">
+            <view class="fc-col__date">{{item.date}}</view>
+            <view class="fc-col__price num">{{item.priceText}}</view>
+            <view class="fc-col__diff {{item.diffClass}}">{{item.diffText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 周边市场对比 -->
+      <view class="section">
+        <section-head title="周边市场对比" desc="同一地区 3 个收购 / 批发点参考价" />
+        <view class="card markets">
+          <view class="mkt" wx:for="{{price.markets}}" wx:key="name">
+            <view class="mkt__main">
+              <view class="mkt__name">{{item.name}}</view>
+              <view class="mkt__tag">{{item.tag}}</view>
+            </view>
+            <view class="mkt__price num">{{item.priceText}}</view>
+            <view class="mkt__diff {{item.diffClass}}">{{item.diffText}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 行情失败兜底（仅非真实模式；真实数据失败时由上方 real 区块显示） -->
+    <view wx:if="{{!realMode && !price}}" class="card mt-24">
+      <empty-state
+        icon="📈"
+        title="行情数据加载失败"
+        desc="本地示例行情未就绪，请下拉刷新或点击重试"
+        actionText="重新加载"
+        bindaction="onRetry"
+      />
+    </view>
+
+    <!-- 数据来源（仅行情） -->
+    <view class="source" wx:if="{{!realMode && footer}}" hover-class="hover" bindtap="onSources">
+      <view class="source__line">行情数据：{{footer.priceSource}}</view>
+      <view class="source__link">数据来源与免责说明 ›</view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,77 @@
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 12rpx 0 calc(10rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 1rpx solid rgba(231, 227, 216, 0.9);
+  box-shadow: 0 -8rpx 24rpx rgba(31, 42, 32, 0.04);
+}
+
+.tabbar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.tabbar__icon {
+  width: 46rpx;
+  height: 46rpx;
+  margin-bottom: 4rpx;
+  opacity: 0.82;
+}
+
+.tabbar__item.is-active .tabbar__icon {
+  opacity: 1;
+}
+
+.tabbar__text {
+  font-size: calc(20rpx * var(--fs, 1));
+  color: #7c857d;
+  line-height: 1.2;
+  letter-spacing: 1rpx;
+}
+
+.tabbar__text--center {
+  margin-top: 4rpx;
+}
+
+.tabbar__item.is-active .tabbar__text {
+  color: #2f7a45;
+  font-weight: 600;
+}
+
+.tabbar__center {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  margin-top: -46rpx;
+  background: #e8f2ea;
+  border: 6rpx solid #ffffff;
+  box-shadow: 0 10rpx 24rpx rgba(47, 122, 69, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tabbar__item.is-active .tabbar__center {
+  background: linear-gradient(135deg, #2f7a45, #1f5a33);
+  box-shadow: 0 12rpx 28rpx rgba(47, 122, 69, 0.34);
+}
+
+.tabbar__center-icon {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.tabbar__item.is-active .tabbar__center-icon {
+  filter: brightness(0) invert(1);
+}

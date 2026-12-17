@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我的果园",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "ring-chart": "/components/ring-chart/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

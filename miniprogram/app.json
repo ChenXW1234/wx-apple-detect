@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/market/index",
+    "pages/detect/index",
+    "pages/records/index",
+    "pages/mine/index",
+    "pages/result/index",
+    "pages/record-detail/index",
+    "pages/orchard/index",
+    "pages/plot-edit/index",
+    "pages/plot-detail/index",
+    "pages/agent/index",
+    "pages/sources/index",
+    "pages/poster/index",
+    "pages/nearby/index",
+    "pages/login/index",
+    "pages/location/index"
+  ],
+  "window": {
+    "backgroundColor": "#F6F4EC",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F6F4EC",
+    "navigationBarTitleText": "果识",
+    "navigationBarTextStyle": "black",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#7C857D",
+    "selectedColor": "#2F7A45",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/market/index", "text": "行情" },
+      { "pagePath": "pages/detect/index", "text": "识别" },
+      { "pagePath": "pages/records/index", "text": "记录" },
+      { "pagePath": "pages/mine/index", "text": "我的" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于绑定果园位置、查找附近苹果收购点与批发市场"
+    }
+  },
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

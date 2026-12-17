@@ -1,0 +1,326 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--tab home">
+  <!-- 加载骨架 -->
+  <block wx:if="{{loading && !ready}}">
+    <view class="card">
+      <view class="loading-line skeleton__line" style="width: 38%"></view>
+      <view class="loading-line skeleton__line" style="width: 72%"></view>
+      <view class="loading-line skeleton__line" style="width: 56%"></view>
+    </view>
+    <view class="card mt-24">
+      <view class="loading-line skeleton__line" style="width: 46%"></view>
+      <view class="loading-line skeleton__line" style="width: 88%"></view>
+      <view class="loading-line skeleton__line" style="width: 64%"></view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 顶部位置行：统一地点（当前定位/自定义位置/当前地块位置/参考位置/选择位置），点击进入位置设置 -->
+    <view class="topbar">
+      <view class="loc">
+        <view class="loc__line">
+          <text class="loc__pin">📍</text>
+          <view class="loc__name" hover-class="hover" bindtap="onOpenLocation">
+            <text class="loc__title">{{locationView.title}}</text>
+            <text class="loc__enter">›</text>
+          </view>
+          <text wx:if="{{locationView.badge}}" class="loc__ref loc__ref--{{locationView.badgeClass}}">{{locationView.badge}}</text>
+        </view>
+        <view class="loc__date">{{dateLine}} · 今日农事指南</view>
+        <view wx:if="{{activePlot}}" class="loc__plot">
+          <text class="loc__plot-name">当前地块：{{activePlot.name}}</text>
+          <text wx:if="{{activePlot.addressText}}" class="loc__plot-addr"> · {{activePlot.addressText}}</text>
+        </view>
+        <view wx:else class="loc__plot loc__plot--empty">{{locationView.hasCoord ? '未绑定地块 · 天气按当前定位展示' : '未绑定地块 · 天气按参考产区展示'}}</view>
+      </view>
+      <view class="topbar__right">
+        <view class="alert-tag {{alertCount ? 'is-on' : ''}}">
+          <text class="alert-tag__dot"></text>
+          <text>{{alertCount ? '预警 ' + alertCount + ' 条' : '无极端天气'}}</text>
+        </view>
+        <view class="locate-btn" hover-class="hover" bindtap="onRelocate">📍 {{locationView.locateLabel}}</view>
+        <picker class="preset-picker" mode="selector" range="{{regionNames}}" value="{{regionIndex}}" bindchange="onRegionChange">
+          <view class="preset-btn" hover-class="hover">{{presetLabel}} ▾</view>
+        </picker>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="error-bar" hover-class="hover" bindtap="onRetry">
+      {{error}}，点击重试
+    </view>
+
+    <!-- 天气主卡 -->
+    <block wx:if="{{weather}}">
+      <view class="weather">
+        <view class="weather__srcline">
+          <view class="weather__badge {{weather.isReal ? 'is-real' : ''}}">{{weather.sourceLabel}}</view>
+          <view class="weather__loc ellipsis">
+            {{weather.location.line}}<text wx:if="{{weather.location.positionLabel}}" class="weather__loc-tag">（{{weather.location.positionLabel}}）</text>
+          </view>
+        </view>
+        <view class="weather__top">
+          <view class="flex-1">
+            <view class="weather__temp">
+              <text class="big-num weather__num">{{weather.now.temp}}</text>
+              <text class="weather__deg">℃</text>
+            </view>
+            <view class="weather__desc">{{weather.now.text}} · 体感 {{weather.now.feelsLike}}℃</view>
+          </view>
+          <view class="weather__side">
+            <view class="weather__glyph" style="background: {{weather.glyphBg}}; color: {{weather.glyphColor}}">{{weather.glyph}}</view>
+            <view class="weather__range">{{weather.location.name}} {{weather.tempMax}}° / {{weather.tempMin}}°</view>
+          </view>
+        </view>
+        <view class="weather__grid">
+          <view class="weather__cell" wx:for="{{weather.details}}" wx:key="label">
+            <view class="weather__cell-v num">{{item.value}}</view>
+            <view class="weather__cell-k">{{item.label}}<text wx:if="{{item.sub}}" class="weather__cell-sub"> · {{item.sub}}</text></view>
+          </view>
+        </view>
+        <view class="weather__speak" hover-class="hover" bindtap="onSpeakWeather">{{voicePlaying ? '⏹ 停止播报' : '🔊 播报天气'}}</view>
+        <view class="weather__foot">
+          {{weather.sourceLine}}<text wx:if="{{weather.updatedText}}"> · {{weather.updatedText}}</text>
+        </view>
+        <view wx:if="{{weather.reasonLine}}" class="weather__reason">{{weather.reasonLine}}，下拉刷新可重试</view>
+      </view>
+
+      <!-- 天气详情：日出日落 + 分钟级降水 -->
+      <view class="card wx-detail">
+        <view class="wx-detail__row">
+          <view class="wx-detail__item">
+            <view class="wx-detail__v num">{{weather.astro.sunrise}}</view>
+            <view class="wx-detail__k">日出</view>
+          </view>
+          <view class="wx-detail__item">
+            <view class="wx-detail__v num">{{weather.astro.sunset}}</view>
+            <view class="wx-detail__k">日落</view>
+          </view>
+          <view class="wx-detail__item">
+            <view class="wx-detail__v">{{weather.astro.moonPhase}}</view>
+            <view class="wx-detail__k">月相</view>
+          </view>
+          <view class="wx-detail__item">
+            <view class="wx-detail__v num">{{weather.now.obsTime}}</view>
+            <view class="wx-detail__k">观测时间</view>
+          </view>
+        </view>
+        <view class="minutely">
+          <view class="minutely__head">
+            <text class="minutely__title">分钟级降水</text>
+            <text class="minutely__summary {{weather.minutely.hasRain ? 'is-rain' : ''}}">{{weather.minutely.summary}}</text>
+          </view>
+          <view class="minutely__bars">
+            <view
+              class="minutely__bar {{weather.minutely.hasRain ? 'is-rain' : ''}}"
+              wx:for="{{weather.minutely.bars}}"
+              wx:key="i"
+              style="height: {{item.h}}%"
+            ></view>
+          </view>
+          <view class="minutely__axis">
+            <text>现在</text>
+            <text class="minutely__peak">{{weather.minutely.peakText}}</text>
+            <text>{{weather.minutely.endLabel}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 7 天预报横条 -->
+      <view class="card forecast">
+        <view class="forecast__row">
+          <view class="forecast__col {{item.isToday ? 'is-today' : ''}}" wx:for="{{weather.days}}" wx:key="date">
+            <view class="forecast__label">{{item.label}}</view>
+            <view class="forecast__glyph" style="background: {{item.glyphBg}}; color: {{item.glyphColor}}">{{item.glyph}}</view>
+            <view class="forecast__max num">{{item.tempMax}}°</view>
+            <view class="forecast__min num">{{item.tempMin}}°</view>
+            <view class="forecast__rain">💧 {{item.rainText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 预警区 -->
+      <view class="section" wx:if="{{alerts.length}}">
+        <view class="alert" wx:for="{{alerts}}" wx:key="title" style="background: {{item.bg}}; border-left-color: {{item.accent}}">
+          <view class="alert__head">
+            <text class="alert__label" style="color: {{item.accent}}">{{item.name}}</text>
+            <text class="alert__level">{{item.level}}</text>
+            <text class="alert__date">{{item.date}} · {{item.window}}</text>
+          </view>
+          <view class="alert__title">{{item.title}}</view>
+          <view class="alert__detail">{{item.detail}}</view>
+          <view class="alert__pub">{{item.pubLine}}</view>
+        </view>
+      </view>
+      <view class="alert-safe" wx:else>
+        <view class="alert-safe__icon">✓</view>
+        <view class="flex-1">
+          <view class="alert-safe__title">未来 7 天无极端天气预警</view>
+          <view class="alert-safe__desc">可正常安排采摘与农事作业</view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="card">
+      <empty-state
+        icon="🌤"
+        title="天气数据加载失败"
+        desc="本地示例天气未就绪，请检查后重试"
+        actionText="重新加载"
+        bindaction="onRetry"
+      />
+    </view>
+
+    <!-- 今日个性化提示（识别 + 天气 + 物候；行情统一在行情 tab） -->
+    <view class="section daily-tip" wx:if="{{dailyTip}}">
+      <view class="row-between">
+        <view class="section-title">今日个性化提示</view>
+        <view class="daily-tip__speak" hover-class="hover" bindtap="onSpeakDailyTip">{{voicePlaying ? '⏹ 停止' : '🔊 播报'}}</view>
+      </view>
+      <view class="card daily-tip__card">
+        <view class="daily-tip__tags">
+          <text wx:for="{{dailyTip.tags}}" wx:key="*this" class="daily-tip__tag">{{item}}</text>
+        </view>
+        <view wx:for="{{dailyTip.items}}" wx:key="text" class="daily-tip__item daily-tip__item--{{item.level}}">
+          <text class="daily-tip__dot"></text>
+          <text class="daily-tip__text">{{item.text}}</text>
+        </view>
+        <view class="daily-tip__foot">{{dailyTip.phenology}} · 依据本次识别与天气组合生成</view>
+      </view>
+    </view>
+
+    <!-- 今日农事决策 -->
+    <view class="section" wx:if="{{decision}}">
+      <view class="row-between">
+        <view class="section-title">今日农事决策</view>
+        <view class="pill {{decision.levelPill}}">{{decision.levelLabel}}</view>
+      </view>
+      <view class="card decision">
+        <view class="decision__title">{{decision.title}}</view>
+        <view class="decision__summary">{{decision.summary}}</view>
+
+        <view wx:if="{{decision.hasRecord}}" class="decision__record">
+          <text>{{decision.recordLine}}</text>
+          <text wx:if="{{decision.confidenceText}}">置信度 {{decision.confidenceText}}</text>
+        </view>
+        <view wx:if="{{decision.hasRecord}}" class="decision__grade">
+          <grade-bar counts="{{decision.counts}}" total="{{decision.total}}" />
+        </view>
+
+        <view class="decision__rows">
+          <view class="decision__row">
+            <text class="decision__k">采摘窗口</text>
+            <text class="decision__v">{{decision.pickWindow}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{decision.riskLine}}" class="decision__risk">{{decision.riskLine}}</view>
+
+        <view class="chip-row mt-16">
+          <view class="pill pill--line" wx:for="{{decision.chips}}" wx:key="label">
+            <text class="decision__chip-k">{{item.label}}</text>
+            <text class="decision__chip-v">{{item.value}}</text>
+          </view>
+        </view>
+
+        <view class="decision__actions">
+          <block wx:if="{{decision.hasRecord}}">
+            <button class="btn-primary decision__btn" bindtap="onAskAgent">问 Appily</button>
+            <view class="decision__link" hover-class="hover" bindtap="onGoDetect">去识别 ›</view>
+          </block>
+          <block wx:elif="{{decision.emptyKind === 'no-plot'}}">
+            <button class="btn-primary decision__btn" bindtap="onOrchard">去建地块</button>
+            <view class="decision__link" hover-class="hover" bindtap="onGoDetect">拍照识别 ›</view>
+          </block>
+          <block wx:else>
+            <button class="btn-primary decision__btn" bindtap="onGoDetect">拍照识别成熟度</button>
+            <view class="decision__link" hover-class="hover" bindtap="onAskAgent">问 Appily ›</view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 地块概览 -->
+    <view class="section" wx:if="{{plots}}">
+      <section-head
+        title="地块概览"
+        desc="{{plots.summary.countText}} 块 · 平均适熟 {{plots.summary.avgText}}"
+        actionText="管理地块"
+        bindaction="onOrchard"
+      />
+      <block wx:if="{{plots.list.length}}">
+        <view class="card plots-stats">
+          <view class="plots-stats__item">
+            <view class="plots-stats__val num">{{plots.summary.countText}}</view>
+            <view class="plots-stats__label">地块（块）</view>
+          </view>
+          <view class="plots-stats__item">
+            <view class="plots-stats__val num">{{plots.summary.areaText}}</view>
+            <view class="plots-stats__label">总面积</view>
+          </view>
+          <view class="plots-stats__item">
+            <view class="plots-stats__val num">{{plots.summary.treeText}}</view>
+            <view class="plots-stats__label">总株数</view>
+          </view>
+        </view>
+        <scroll-view class="scroll-x plots-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+          <view class="scroll-x__inner">
+            <view
+              class="plot-card"
+              wx:for="{{plots.list}}"
+              wx:key="id"
+              data-id="{{item.id}}"
+              bindtap="onPlotTap"
+              hover-class="plot-card--hover"
+            >
+              <view class="plot-card__name ellipsis">{{item.name}}</view>
+              <view class="plot-card__variety">{{item.varietyName}} · {{item.areaText}}</view>
+              <view wx:if="{{item.hasAddress}}" class="plot-card__addr ellipsis">{{item.addressText}}</view>
+              <view class="plot-card__ring">
+                <ring-chart segments="{{item.segments}}" center-text="{{item.matureText}}" size="{{92}}" thickness="{{10}}" />
+              </view>
+              <view class="plot-card__mature">适熟比例</view>
+              <view class="plot-card__foot">
+                <view class="plot-card__latest">{{item.latestText}}</view>
+                <view class="plot-card__detect" data-id="{{item.id}}" catchtap="onPlotDetect" hover-class="hover">识别</view>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+        <button class="btn-ghost plots-detect" bindtap="onGoDetect">＋ 识别新照片</button>
+      </block>
+      <view wx:else class="card">
+        <empty-state
+          icon="🌱"
+          title="还没有地块"
+          desc="先在地块管理里添加果园，识别记录会自动按地块沉淀"
+          actionText="去新增地块"
+          bindaction="onOrchard"
+        />
+      </view>
+    </view>
+
+    <!-- 快捷入口 -->
+    <view class="section" wx:if="{{quickLinks.length}}">
+      <view class="card quick">
+        <view
+          class="quick__item"
+          wx:for="{{quickLinks}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onQuickTap"
+          hover-class="quick__item--hover"
+        >
+          <view class="quick__icon" style="background: {{item.bg}}; color: {{item.color}}">{{item.glyph}}</view>
+          <view class="quick__label">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 数据来源 -->
+    <view class="footer" wx:if="{{footer}}" hover-class="hover" bindtap="onSources">
+      <view class="footer__line">天气：{{footer.weatherSource}}</view>
+      <view wx:if="{{footer.weatherReason}}" class="footer__line footer__line--warn">{{footer.weatherReason}}</view>
+      <view class="footer__link">数据来源与免责说明 ›</view>
+    </view>
+  </block>
+</view>
+

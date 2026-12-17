@@ -1,0 +1,9 @@
+# Runtime user data - NEVER commit: central users DB, per-user databases,
+# uploaded avatars and the generated token secret live under server/data/.
+data/
+# Runtime caches (TTS WAV cache, voice temp, pytest temp, auth e2e scratch)
+.tmp/
+__pycache__/
+*.pyc
+# Large model weights are deployed locally, not committed (ONNX already ignored by root .gitignore)
+models/*.pt

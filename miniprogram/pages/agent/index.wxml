@@ -1,0 +1,161 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<!-- pages/agent/index.wxml — Appily 农事助手对话页 -->
+<view class="agent">
+  <!-- 顶部上下文条 -->
+  <view class="ctx">
+    <view class="ctx__head">
+      <view class="ctx__title">当前上下文</view>
+      <view class="ctx__clear" bindtap="onClear">清空对话</view>
+    </view>
+    <scroll-view class="ctx__chips" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="ctx__chips-inner">
+        <picker mode="selector" range="{{plotNames}}" value="{{plotIndex}}" bindchange="onPlotChange">
+          <view class="chip chip--picker">
+            <text class="chip__label">地块</text>
+            <text class="chip__value">{{plotLabel}}</text>
+            <text class="chip__caret">▾</text>
+          </view>
+        </picker>
+        <view class="chip" wx:for="{{chips}}" wx:key="type">
+          <text class="chip__label">{{item.label}}</text>
+          <text class="chip__value">{{item.value}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="ctx__tip" wx:if="{{!hasDetection}}">当前地块还没有识别记录：先识别一次判断更准，现在也能按天气与行情回答。</view>
+  </view>
+
+  <!-- 对话区 -->
+  <scroll-view
+    class="chat"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    scroll-into-view="{{scrollInto}}"
+    scroll-with-animation
+  >
+    <view class="chat__inner">
+      <!-- 欢迎语 -->
+      <view class="msg msg--ai" wx:if="{{greeting}}">
+        <view class="ai-head">
+          <view class="ai-avatar">A</view>
+          <view class="ai-name">Appily</view>
+          <view class="ai-online">在线</view>
+        </view>
+        <view class="ai-card ai-card--greeting">
+          <view class="ai-conclusion">{{greeting.conclusion}}</view>
+          <view class="ai-block" wx:if="{{greeting.evidence.length}}">
+            <view class="ai-block__title">当前上下文</view>
+            <view class="ai-li" wx:for="{{greeting.evidence}}" wx:key="*this">
+              <text class="ai-dot"></text>
+              <text class="ai-li__text">{{item}}</text>
+            </view>
+          </view>
+          <view class="ai-block" wx:if="{{greeting.tips.length}}">
+            <view class="ai-block__title">这样问我</view>
+            <view class="ai-li" wx:for="{{greeting.tips}}" wx:key="*this">
+              <text class="ai-dot ai-dot--green"></text>
+              <text class="ai-li__text">{{item}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <block wx:for="{{messages}}" wx:key="id">
+        <!-- 用户消息 -->
+        <view class="msg msg--user" wx:if="{{item.kind === 'user'}}">
+          <view class="user-bubble">{{item.text}}</view>
+          <view class="msg-time">{{item.time}}</view>
+        </view>
+        <!-- 助手结构化回答 -->
+        <view class="msg msg--ai" wx:else>
+          <view class="ai-head">
+            <view class="ai-avatar">A</view>
+            <view class="ai-name">Appily</view>
+            <view class="msg-time">{{item.time}}</view>
+          </view>
+          <view class="ai-card">
+            <view class="ai-conclusion">{{item.conclusion}}</view>
+
+            <view class="ai-block" wx:if="{{item.evidence.length}}">
+              <view class="ai-block__title">依据</view>
+              <view class="ai-li" wx:for="{{item.evidence}}" wx:for-item="ev" wx:key="*this">
+                <text class="ai-dot"></text>
+                <text class="ai-li__text">{{ev}}</text>
+              </view>
+            </view>
+
+            <view class="ai-block ai-block--risk" wx:if="{{item.risks.length}}">
+              <view class="ai-block__title ai-block__title--risk">风险</view>
+              <view class="ai-li" wx:for="{{item.risks}}" wx:for-item="rk" wx:key="*this">
+                <text class="ai-warn">!</text>
+                <text class="ai-li__text ai-li__text--risk">{{rk}}</text>
+              </view>
+            </view>
+
+            <view class="ai-block" wx:if="{{item.actions.length}}">
+              <view class="ai-block__title">下一步</view>
+              <view class="ai-action" wx:for="{{item.actions}}" wx:for-item="act" wx:for-index="ai" wx:key="text">
+                <view class="ai-action__num">{{ai + 1}}</view>
+                <view class="ai-action__body">
+                  <view class="ai-action__text">{{act.text}}</view>
+                  <view class="ai-action__deadline" wx:if="{{act.deadline}}">截止 {{act.deadline}}</view>
+                </view>
+              </view>
+            </view>
+
+            <view class="ai-foot">
+              <view class="ai-foot__refs" wx:if="{{item.refsText}}">参考：{{item.refsText}}</view>
+              <view class="ai-foot__conf">置信度 {{item.confText}}</view>
+              <view class="ai-speak" data-index="{{index}}" catchtap="onSpeakAnswer">🔊 朗读</view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 正在输入 -->
+      <view class="msg msg--ai" wx:if="{{typing}}">
+        <view class="ai-head">
+          <view class="ai-avatar">A</view>
+          <view class="ai-name">Appily</view>
+        </view>
+        <view class="ai-card ai-card--typing">
+          <view class="typing">
+            <view class="typing__dot"></view>
+            <view class="typing__dot"></view>
+            <view class="typing__dot"></view>
+          </view>
+          <view class="typing__text">正在结合识别、天气与行情分析…</view>
+        </view>
+      </view>
+
+      <view id="msg-end" class="msg-end"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 推荐问题 + 输入框 -->
+  <view class="bottom">
+    <scroll-view class="suggest" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="suggest__inner">
+        <view class="suggest-chip" wx:for="{{suggestions}}" wx:key="*this" data-q="{{item}}" bindtap="onSuggestionTap">{{item}}</view>
+        <view class="suggest-chip suggest-chip--brief" bindtap="onBriefTap">📋 生成巡检简报</view>
+      </view>
+    </scroll-view>
+    <view class="composer">
+      <input
+        class="composer__input"
+        value="{{input}}"
+        placeholder="输入农事问题，如：这周能不能摘？"
+        placeholder-class="composer__ph"
+        confirm-type="send"
+        maxlength="80"
+        cursor-spacing="24"
+        bindinput="onInput"
+        bindconfirm="onSend"
+      />
+      <view class="composer__mic {{recording ? 'is-recording' : ''}}" bindtap="onVoiceTap">{{recording ? '识别中' : '🎤 语音'}}</view>
+      <view class="composer__send {{input ? 'composer__send--on' : ''}}" bindtap="onSend">发送</view>
+    </view>
+    <view class="composer__hint">回答结合本机识别记录、地块、天气、行情与附近收购点生成，可点「朗读」语音播报，仅供参考</view>
+  </view>
+</view>

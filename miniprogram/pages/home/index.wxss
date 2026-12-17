@@ -1,0 +1,868 @@
+/* pages/home/index.wxss — 首页私有样式（设计系统变量见 app.wxss） */
+
+.home {
+  padding-top: 16rpx;
+}
+
+.hover {
+  opacity: 0.68;
+}
+
+/* ---------- 骨架 ---------- */
+.skeleton__line {
+  margin-top: 20rpx;
+}
+.skeleton__line:first-child {
+  margin-top: 0;
+}
+
+/* ---------- 顶部位置行 ---------- */
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 4rpx 4rpx 0;
+}
+.loc {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding-right: 12rpx;
+}
+.loc__line {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.loc__pin {
+  font-size: calc(26rpx * var(--fs, 1));
+  margin-right: 8rpx;
+  flex-shrink: 0;
+}
+/* 统一地点名称：点击进入位置设置页 */
+.loc__name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: calc(34rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+.loc__title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loc__enter {
+  flex-shrink: 0;
+  font-size: calc(28rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  margin-left: 8rpx;
+  font-weight: 400;
+}
+.loc__date {
+  margin-top: 6rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+/* 地点来源标识：当前定位 / 自定义位置 / 当前地块位置 / 参考产区 */
+.loc__ref {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  padding: 0 14rpx;
+  border-radius: 18rpx;
+  font-size: calc(19rpx * var(--fs, 1));
+  white-space: nowrap;
+  background: #f8f1df;
+  color: #9a731f;
+}
+.loc__ref--gps {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+}
+.loc__ref--plot {
+  background: #eaf1f9;
+  color: #3c7a99;
+}
+.loc__ref--custom {
+  background: #eef4ea;
+  color: #3e7a55;
+}
+.loc__ref--ref {
+  background: #f8f1df;
+  color: #9a731f;
+}
+/* 当前地块标签（仅名称/地址，不覆盖天气定位） */
+.loc__plot {
+  margin-top: 6rpx;
+  font-size: calc(21rpx * var(--fs, 1));
+  color: var(--color-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loc__plot-name {
+  font-weight: 500;
+  color: var(--color-text);
+}
+.loc__plot-addr {
+  color: var(--color-text-2);
+}
+.loc__plot--empty {
+  color: var(--color-text-3);
+}
+
+.topbar__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 10rpx;
+}
+/* 重新定位 / 使用当前定位 */
+.locate-btn {
+  height: 46rpx;
+  line-height: 46rpx;
+  padding: 0 18rpx;
+  border-radius: 23rpx;
+  background: #ffffff;
+  border: 1rpx solid var(--color-line);
+  color: var(--color-primary-deep);
+  font-size: calc(21rpx * var(--fs, 1));
+  white-space: nowrap;
+}
+/* 预设参考产区快捷选择（选择 → location.useRegion，全站同步；完整位置设置在 /pages/location/index） */
+.preset-picker {
+  display: block;
+}
+.preset-btn {
+  height: 42rpx;
+  line-height: 42rpx;
+  padding: 0 16rpx;
+  border-radius: 21rpx;
+  background: #f4f2ea;
+  color: var(--color-text-2);
+  font-size: calc(20rpx * var(--fs, 1));
+  white-space: nowrap;
+}
+
+.alert-tag {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 52rpx;
+  padding: 0 20rpx;
+  border-radius: 26rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-2);
+  background: #ffffff;
+  border: 1rpx solid var(--color-line);
+  white-space: nowrap;
+}
+.alert-tag__dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--color-text-3);
+  margin-right: 10rpx;
+}
+.alert-tag.is-on {
+  background: #fbeceb;
+  color: var(--color-danger);
+  border-color: transparent;
+}
+.alert-tag.is-on .alert-tag__dot {
+  background: var(--color-danger);
+}
+
+.error-bar {
+  margin-top: 20rpx;
+  padding: 20rpx 26rpx;
+  border-radius: 20rpx;
+  background: #fbeceb;
+  color: var(--color-danger);
+  font-size: calc(24rpx * var(--fs, 1));
+}
+
+/* ---------- 天气主卡 ---------- */
+.weather {
+  margin-top: 22rpx;
+  border-radius: var(--radius);
+  padding: 34rpx 32rpx 28rpx;
+  color: #ffffff;
+  background: linear-gradient(150deg, #2f7a45 0%, #24613a 56%, #1c4a2b 100%);
+  box-shadow: 0 14rpx 36rpx rgba(31, 74, 43, 0.22);
+  overflow: hidden;
+  position: relative;
+}
+.weather__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.weather__temp {
+  display: flex;
+  align-items: flex-start;
+}
+.weather__num {
+  font-size: calc(96rpx * var(--fs, 1));
+  line-height: 1;
+  color: #ffffff;
+}
+.weather__deg {
+  font-size: calc(34rpx * var(--fs, 1));
+  margin-left: 4rpx;
+  margin-top: 4rpx;
+  opacity: 0.85;
+}
+.weather__desc {
+  margin-top: 14rpx;
+  font-size: calc(26rpx * var(--fs, 1));
+  opacity: 0.92;
+}
+.weather__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.weather__glyph {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(40rpx * var(--fs, 1));
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.9);
+}
+.weather__range {
+  margin-top: 14rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  opacity: 0.85;
+}
+.weather__meta {
+  display: flex;
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.18);
+}
+.weather__meta-item {
+  flex: 1;
+  font-size: calc(22rpx * var(--fs, 1));
+  opacity: 0.9;
+}
+.weather__meta-num {
+  font-family: 'DIN Alternate', 'Helvetica Neue', sans-serif;
+  font-weight: 700;
+  font-size: calc(30rpx * var(--fs, 1));
+  margin: 0 2rpx;
+}
+.weather__foot {
+  margin-top: 20rpx;
+  font-size: calc(20rpx * var(--fs, 1));
+  opacity: 0.68;
+}
+
+/* 数据来源 / 当前地块坐标 */
+.weather__srcline {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22rpx;
+}
+.weather__badge {
+  flex-shrink: 0;
+  height: 42rpx;
+  line-height: 42rpx;
+  padding: 0 16rpx;
+  border-radius: 21rpx;
+  font-size: calc(20rpx * var(--fs, 1));
+  font-weight: 600;
+  color: #7a5a12;
+  background: rgba(255, 255, 255, 0.86);
+}
+.weather__badge.is-real {
+  color: #1c4a2b;
+  background: rgba(255, 255, 255, 0.94);
+}
+.weather__loc {
+  flex: 1;
+  min-width: 0;
+  margin-left: 14rpx;
+  font-size: calc(21rpx * var(--fs, 1));
+  opacity: 0.88;
+}
+.weather__loc-tag {
+  font-size: calc(19rpx * var(--fs, 1));
+  opacity: 0.75;
+}
+.weather__reason {
+  margin-top: 10rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.16);
+  font-size: calc(19rpx * var(--fs, 1));
+  line-height: 1.5;
+  opacity: 0.78;
+}
+
+/* 实时关键项：湿度/降水/风力/气压/能见度/体感 */
+.weather__grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.18);
+}
+.weather__cell {
+  width: 33.333%;
+  padding: 8rpx 0;
+}
+.weather__cell-v {
+  font-size: calc(26rpx * var(--fs, 1));
+  font-weight: 700;
+  color: #ffffff;
+}
+.weather__cell-k {
+  margin-top: 4rpx;
+  font-size: calc(19rpx * var(--fs, 1));
+  opacity: 0.8;
+}
+.weather__cell-sub {
+  opacity: 0.7;
+}
+
+/* ---------- 天气详情卡（日出日落 + 分钟降水） ---------- */
+.wx-detail {
+  margin-top: 24rpx;
+  padding: 26rpx 28rpx 22rpx;
+}
+.wx-detail__row {
+  display: flex;
+}
+.wx-detail__item {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+.wx-detail__item + .wx-detail__item {
+  border-left: 1rpx solid var(--color-line);
+}
+.wx-detail__v {
+  font-size: calc(28rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+.wx-detail__k {
+  margin-top: 4rpx;
+  font-size: calc(20rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+.minutely {
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--color-line);
+}
+.minutely__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.minutely__title {
+  flex-shrink: 0;
+  font-size: calc(26rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+  margin-right: 16rpx;
+}
+.minutely__summary {
+  flex: 1;
+  text-align: right;
+  font-size: calc(21rpx * var(--fs, 1));
+  line-height: 1.5;
+  color: var(--color-text-2);
+}
+.minutely__summary.is-rain {
+  color: var(--color-frost);
+}
+.minutely__bars {
+  display: flex;
+  align-items: flex-end;
+  height: 84rpx;
+  margin-top: 16rpx;
+}
+.minutely__bar {
+  flex: 1;
+  margin: 0 3rpx;
+  min-height: 6rpx;
+  border-radius: 6rpx 6rpx 0 0;
+  background: #d8e4ea;
+}
+.minutely__bar.is-rain {
+  background: linear-gradient(180deg, #6fa8c9 0%, #3c7a99 100%);
+}
+.minutely__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8rpx;
+  font-size: calc(18rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.minutely__peak {
+  color: var(--color-text-2);
+}
+
+/* ---------- 7 天预报横条 ---------- */
+.forecast {
+  margin-top: 24rpx;
+  padding: 20rpx 10rpx;
+}
+.forecast__row {
+  display: flex;
+}
+.forecast__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12rpx 0 10rpx;
+  border-radius: 20rpx;
+}
+.forecast__col.is-today {
+  background: var(--color-primary-soft);
+}
+.forecast__label {
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+.forecast__col.is-today .forecast__label {
+  color: var(--color-primary-deep);
+  font-weight: 600;
+}
+.forecast__glyph {
+  width: 46rpx;
+  height: 46rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(22rpx * var(--fs, 1));
+  font-weight: 600;
+  margin-top: 12rpx;
+}
+.forecast__max {
+  margin-top: 12rpx;
+  font-size: calc(26rpx * var(--fs, 1));
+  color: var(--color-text);
+}
+.forecast__min {
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.forecast__rain {
+  margin-top: 6rpx;
+  font-size: calc(18rpx * var(--fs, 1));
+  color: var(--color-frost);
+}
+
+/* ---------- 预警 ---------- */
+.alert {
+  margin-top: 16rpx;
+  padding: 24rpx 26rpx;
+  border-radius: 24rpx;
+  border-left: 8rpx solid var(--color-frost);
+  box-shadow: var(--shadow);
+}
+.alert:first-child {
+  margin-top: 0;
+}
+.alert__head {
+  display: flex;
+  align-items: center;
+  font-size: calc(22rpx * var(--fs, 1));
+}
+.alert__label {
+  font-weight: 700;
+  margin-right: 12rpx;
+}
+.alert__level {
+  height: 34rpx;
+  line-height: 34rpx;
+  padding: 0 14rpx;
+  border-radius: 17rpx;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--color-text-2);
+  font-size: calc(20rpx * var(--fs, 1));
+}
+.alert__date {
+  margin-left: auto;
+  color: var(--color-text-2);
+  font-size: calc(20rpx * var(--fs, 1));
+}
+.alert__title {
+  margin-top: 10rpx;
+  font-size: calc(28rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+.alert__detail {
+  margin-top: 6rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+.alert__pub {
+  margin-top: 8rpx;
+  font-size: calc(19rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+
+.alert-safe {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 26rpx 28rpx;
+  background: #ffffff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.alert-safe__icon {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(28rpx * var(--fs, 1));
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+.alert-safe__title {
+  font-size: calc(27rpx * var(--fs, 1));
+  font-weight: 600;
+}
+.alert-safe__desc {
+  margin-top: 4rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+
+/* ---------- 今日农事决策 ---------- */
+.decision {
+  margin-top: 20rpx;
+  padding: 32rpx 30rpx 30rpx;
+  border-top: 6rpx solid var(--color-primary);
+}
+.decision__title {
+  font-size: calc(38rpx * var(--fs, 1));
+  font-weight: 700;
+  line-height: 1.36;
+  color: var(--color-primary-deep);
+}
+.decision__summary {
+  margin-top: 14rpx;
+  font-size: calc(26rpx * var(--fs, 1));
+  line-height: 1.62;
+  color: var(--color-text-2);
+}
+.decision__record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  font-size: calc(21rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.decision__grade {
+  margin-top: 16rpx;
+}
+.decision__rows {
+  margin-top: 22rpx;
+  padding: 22rpx 24rpx;
+  background: #faf9f2;
+  border-radius: 20rpx;
+}
+.decision__row {
+  display: flex;
+  align-items: flex-start;
+}
+.decision__k {
+  width: 128rpx;
+  flex-shrink: 0;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+  line-height: 1.5;
+}
+.decision__v {
+  flex: 1;
+  font-size: calc(26rpx * var(--fs, 1));
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+.decision__risk {
+  margin-top: 18rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: #fdf1e4;
+  color: #a4631c;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.55;
+}
+.decision__chip-k {
+  color: var(--color-text-3);
+  margin-right: 8rpx;
+}
+.decision__chip-v {
+  font-weight: 500;
+}
+.decision__actions {
+  display: flex;
+  align-items: center;
+  margin-top: 28rpx;
+}
+.decision__btn {
+  flex: 1;
+  width: auto !important;
+}
+.decision__link {
+  flex-shrink: 0;
+  margin-left: 28rpx;
+  padding: 20rpx 4rpx;
+  font-size: calc(26rpx * var(--fs, 1));
+  color: var(--color-primary);
+}
+
+/* ---------- 地块概览 ---------- */
+.plots-stats {
+  display: flex;
+  padding: 26rpx 8rpx;
+}
+.plots-stats__item {
+  flex: 1;
+  text-align: center;
+}
+.plots-stats__item + .plots-stats__item {
+  border-left: 1rpx solid var(--color-line);
+}
+.plots-stats__val {
+  font-size: calc(38rpx * var(--fs, 1));
+  color: var(--color-text);
+}
+.plots-stats__label {
+  margin-top: 4rpx;
+  font-size: calc(21rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+.plots-scroll {
+  margin-top: 20rpx;
+}
+.plots-detect {
+  margin-top: 20rpx;
+  height: 84rpx;
+  border-radius: 42rpx;
+  font-size: calc(28rpx * var(--fs, 1));
+}
+.plot-card {
+  width: 300rpx;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.plot-card--hover {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 16rpx rgba(31, 42, 32, 0.1);
+}
+.plot-card__name {
+  width: 100%;
+  font-size: calc(27rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+}
+.plot-card__variety {
+  margin-top: 4rpx;
+  font-size: calc(20rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+.plot-card__addr {
+  width: 100%;
+  margin-top: 4rpx;
+  font-size: calc(18rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  text-align: center;
+}
+.plot-card__ring {
+  margin-top: 16rpx;
+}
+.plot-card__mature {
+  margin-top: -2rpx;
+  font-size: calc(20rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.plot-card__foot {
+  width: 100%;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid var(--color-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.plot-card__latest {
+  flex: 1;
+  font-size: calc(19rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plot-card__detect {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  height: 44rpx;
+  padding: 0 18rpx;
+  border-radius: 22rpx;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-size: calc(21rpx * var(--fs, 1));
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- 快捷入口（6 宫格，每行 3 个） ---------- */
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 22rpx 8rpx 12rpx;
+}
+.quick__item {
+  width: 33.333%;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14rpx 0;
+}
+.quick__item--hover {
+  opacity: 0.7;
+}
+.quick__icon {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(38rpx * var(--fs, 1));
+}
+.quick__label {
+  margin-top: 12rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+
+/* ---------- 数据来源 ---------- */
+.footer {
+  margin: 36rpx 8rpx 0;
+  font-size: calc(20rpx * var(--fs, 1));
+  line-height: 1.75;
+  color: var(--color-text-3);
+}
+.footer__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.footer__line--warn {
+  color: #a4631c;
+}
+.footer__link {
+  margin-top: 8rpx;
+  color: var(--color-primary);
+}
+
+
+/* 今日个性化提示 */
+.daily-tip__card {
+  margin-top: 18rpx;
+}
+.daily-tip__speak {
+  font-size: calc(24rpx * var(--fs, 1));
+  color: #2f7a45;
+  padding: 4rpx 16rpx;
+  border-radius: 24rpx;
+  background: #e8f2ea;
+}
+.daily-tip__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 14rpx;
+}
+.daily-tip__tag {
+  font-size: calc(20rpx * var(--fs, 1));
+  color: #2f7a45;
+  background: #eef5ef;
+  border-radius: 20rpx;
+  padding: 4rpx 14rpx;
+}
+.daily-tip__item {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 12rpx;
+  line-height: 1.55;
+}
+.daily-tip__dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #9aa398;
+  margin-top: 14rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+.daily-tip__item--warn .daily-tip__dot {
+  background: #d9822b;
+}
+.daily-tip__item--good .daily-tip__dot {
+  background: #2f7a45;
+}
+.daily-tip__text {
+  font-size: calc(26rpx * var(--fs, 1));
+  color: #1f2a20;
+  flex: 1;
+}
+.daily-tip__item--warn .daily-tip__text {
+  color: #a35a12;
+}
+.daily-tip__foot {
+  margin-top: 18rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #e7e3d8;
+  font-size: calc(21rpx * var(--fs, 1));
+  color: #9aa398;
+}
+.weather__speak {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 14rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 22rpx;
+  padding: 6rpx 18rpx;
+}

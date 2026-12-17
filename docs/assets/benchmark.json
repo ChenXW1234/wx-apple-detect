@@ -1,0 +1,346 @@
+{
+  "created_at": "2026-12-14T14:52:44+0800",
+  "device": "cpu",
+  "num_images": 10,
+  "runs_per_image": 1,
+  "model_load_and_warmup_ms": 909.9,
+  "warmup_ms": 193.1,
+  "classifier_weights": "C:\\Users\\LENOVO\\Desktop\\apple_maturity_detection_v1\\weights\\crop_cls_resnet18_best.pt",
+  "detector_weights": "C:\\Users\\LENOVO\\Desktop\\apple_maturity_detection_v1\\weights\\baseline_yolov8n_best.pt",
+  "onnx_available": true,
+  "names": [
+    "unripe",
+    "mature",
+    "overripe"
+  ],
+  "summary": {
+    "two-stage": {
+      "n": 10,
+      "mean_ms": 209.9,
+      "median_ms": 120.5,
+      "p95_ms": 617.0,
+      "min_ms": 77.0,
+      "max_ms": 923.0
+    },
+    "det": {
+      "n": 10,
+      "mean_ms": 49.4,
+      "median_ms": 44.5,
+      "p95_ms": 76.1,
+      "min_ms": 40.0,
+      "max_ms": 100.0
+    }
+  },
+  "per_image": [
+    {
+      "image_id": "bench_1",
+      "size": [
+        4032,
+        3024
+      ],
+      "two-stage": {
+        "runs_ms": [
+          926.2
+        ],
+        "elapsed_ms_reported": 923,
+        "total": 83,
+        "counts": {
+          "unripe": 52,
+          "mature": 31,
+          "overripe": 0
+        }
+      },
+      "det": {
+        "runs_ms": [
+          101.3
+        ],
+        "elapsed_ms_reported": 100,
+        "total": 83,
+        "counts": {
+          "unripe": 48,
+          "mature": 35,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_2",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          243.6
+        ],
+        "elapsed_ms_reported": 243,
+        "total": 18,
+        "counts": {
+          "unripe": 0,
+          "mature": 16,
+          "overripe": 2
+        }
+      },
+      "det": {
+        "runs_ms": [
+          47.0
+        ],
+        "elapsed_ms_reported": 47,
+        "total": 18,
+        "counts": {
+          "unripe": 0,
+          "mature": 18,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_3",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          182.3
+        ],
+        "elapsed_ms_reported": 182,
+        "total": 14,
+        "counts": {
+          "unripe": 2,
+          "mature": 11,
+          "overripe": 1
+        }
+      },
+      "det": {
+        "runs_ms": [
+          46.7
+        ],
+        "elapsed_ms_reported": 47,
+        "total": 14,
+        "counts": {
+          "unripe": 3,
+          "mature": 11,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_4",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          140.8
+        ],
+        "elapsed_ms_reported": 141,
+        "total": 9,
+        "counts": {
+          "unripe": 2,
+          "mature": 7,
+          "overripe": 0
+        }
+      },
+      "det": {
+        "runs_ms": [
+          43.9
+        ],
+        "elapsed_ms_reported": 44,
+        "total": 9,
+        "counts": {
+          "unripe": 2,
+          "mature": 7,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_5",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          148.9
+        ],
+        "elapsed_ms_reported": 149,
+        "total": 11,
+        "counts": {
+          "unripe": 11,
+          "mature": 0,
+          "overripe": 0
+        }
+      },
+      "det": {
+        "runs_ms": [
+          43.5
+        ],
+        "elapsed_ms_reported": 43,
+        "total": 11,
+        "counts": {
+          "unripe": 11,
+          "mature": 0,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_6",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          100.1
+        ],
+        "elapsed_ms_reported": 100,
+        "total": 6,
+        "counts": {
+          "unripe": 6,
+          "mature": 0,
+          "overripe": 0
+        }
+      },
+      "det": {
+        "runs_ms": [
+          40.5
+        ],
+        "elapsed_ms_reported": 40,
+        "total": 6,
+        "counts": {
+          "unripe": 6,
+          "mature": 0,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_7",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          97.2
+        ],
+        "elapsed_ms_reported": 97,
+        "total": 5,
+        "counts": {
+          "unripe": 2,
+          "mature": 3,
+          "overripe": 0
+        }
+      },
+      "det": {
+        "runs_ms": [
+          40.1
+        ],
+        "elapsed_ms_reported": 40,
+        "total": 5,
+        "counts": {
+          "unripe": 2,
+          "mature": 3,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_8",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          96.7
+        ],
+        "elapsed_ms_reported": 96,
+        "total": 3,
+        "counts": {
+          "unripe": 0,
+          "mature": 3,
+          "overripe": 0
+        }
+      },
+      "det": {
+        "runs_ms": [
+          42.1
+        ],
+        "elapsed_ms_reported": 42,
+        "total": 3,
+        "counts": {
+          "unripe": 0,
+          "mature": 3,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_9",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          77.5
+        ],
+        "elapsed_ms_reported": 77,
+        "total": 3,
+        "counts": {
+          "unripe": 0,
+          "mature": 2,
+          "overripe": 1
+        }
+      },
+      "det": {
+        "runs_ms": [
+          46.2
+        ],
+        "elapsed_ms_reported": 46,
+        "total": 3,
+        "counts": {
+          "unripe": 0,
+          "mature": 3,
+          "overripe": 0
+        }
+      }
+    },
+    {
+      "image_id": "bench_10",
+      "size": [
+        1920,
+        1080
+      ],
+      "two-stage": {
+        "runs_ms": [
+          91.3
+        ],
+        "elapsed_ms_reported": 91,
+        "total": 2,
+        "counts": {
+          "unripe": 2,
+          "mature": 0,
+          "overripe": 0
+        }
+      },
+      "det": {
+        "runs_ms": [
+          45.1
+        ],
+        "elapsed_ms_reported": 45,
+        "total": 2,
+        "counts": {
+          "unripe": 1,
+          "mature": 1,
+          "overripe": 0
+        }
+      }
+    }
+  ]
+}

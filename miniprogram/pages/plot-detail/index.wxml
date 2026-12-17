@@ -1,0 +1,293 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--plain">
+  <!-- 首次加载骨架 -->
+  <block wx:if="{{loading && !loaded}}">
+    <view class="card skeleton">
+      <view class="loading-line skeleton__line" style="width: 44%"></view>
+      <view class="loading-line skeleton__line" style="width: 84%"></view>
+      <view class="loading-line skeleton__line" style="width: 62%"></view>
+    </view>
+    <view class="card skeleton">
+      <view class="loading-line skeleton__line" style="width: 50%"></view>
+      <view class="loading-line skeleton__line" style="width: 90%"></view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 基本信息 -->
+    <view class="card head">
+      <view class="head__top">
+        <view class="head__main">
+          <view class="head__name">{{plot.name}}</view>
+          <view class="head__meta">{{plot.varietyName}} · {{metaRegionText}}</view>
+        </view>
+        <view class="btn-mini" bindtap="onEdit">编辑</view>
+      </view>
+
+      <view class="head__stats">
+        <view class="head__stat">
+          <view class="head__stat-num num">{{avgSuitableText}}</view>
+          <view class="head__stat-label">平均适熟</view>
+        </view>
+        <view class="head__stat">
+          <view class="head__stat-num num head__stat-num--sm">{{yieldText}}</view>
+          <view class="head__stat-label">预计产量</view>
+        </view>
+        <view class="head__stat">
+          <view class="head__stat-num num">{{activityCount}}</view>
+          <view class="head__stat-label">农事记录</view>
+        </view>
+      </view>
+
+      <view class="head__info">
+        <view class="head__info-item" wx:for="{{infoRows}}" wx:key="label">
+          <text class="head__info-label">{{item.label}}</text>
+          <text class="head__info-value">{{item.value}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{plot.note}}" class="head__note">备注：{{plot.note}}</view>
+      <view class="head__latest">
+        <text>{{latestText}}</text>
+        <text class="head__latest-link" bindtap="onGoRecords">全部记录 ›</text>
+      </view>
+    </view>
+
+    <!-- 位置与附近收购点 -->
+    <view class="card panel">
+      <section-head
+        title="位置与附近收购点"
+        desc="{{hasLocation ? '天气预警与收购点都使用这块地的坐标' : (locationText ? '只填写了地址，绑定坐标后可查看附近收购点' : '绑定位置后可查看附近收购点')}}"
+        action-text="{{hasLocation ? '查看全部' : ''}}"
+        bindaction="onOpenNearby"
+      />
+
+      <!-- 自定义位置信息（任意坐标或手填地址都展示） -->
+      <view wx:if="{{hasLocation || locationText}}" class="loc">
+        <view wx:if="{{locationText}}" class="loc__row">
+          <text class="loc__label">地址</text>
+          <text class="loc__value">{{locationText}}</text>
+        </view>
+        <view wx:if="{{hasLocation}}" class="loc__row">
+          <text class="loc__label">经纬度</text>
+          <text class="loc__value num">{{coordText}}</text>
+        </view>
+        <view wx:if="{{regionLabel}}" class="loc__row">
+          <text class="loc__label">参考产区</text>
+          <text class="loc__value">{{regionLabel}}</text>
+        </view>
+        <view wx:if="{{locationSourceText}}" class="loc__row">
+          <text class="loc__label">来源</text>
+          <text class="loc__value">{{locationSourceText}}</text>
+        </view>
+        <view wx:if="{{hasLocation}}" class="loc__actions">
+          <text class="loc__link" bindtap="onOpenMap">在地图查看</text>
+          <text class="loc__link" bindtap="onOpenNearby">附近收购点 ›</text>
+        </view>
+      </view>
+      <view wx:else class="inline-empty">
+        <text class="inline-empty__text">还没绑定果园位置。绑定一次，就能看附近的收购点，天气和预警也会用这个坐标。</text>
+        <view class="btn-text" bindtap="onBindLocation">去绑定 ›</view>
+      </view>
+
+      <block wx:if="{{hasLocation}}">
+        <view class="poi-head">
+          <text class="poi-head__title">附近收购点</text>
+          <text wx:if="{{poiSourceLabel}}" class="poi-head__src">{{poiSourceLabel}}</text>
+        </view>
+
+        <block wx:if="{{poiLoading}}">
+          <view class="poi-skeleton">
+            <view class="loading-line poi-skeleton__line" style="width: 52%"></view>
+            <view class="loading-line poi-skeleton__line" style="width: 82%"></view>
+          </view>
+        </block>
+        <block wx:elif="{{poiError}}">
+          <view class="inline-empty">
+            <text class="inline-empty__text">{{poiError}}</text>
+            <view class="btn-text" bindtap="onRetryPoi">重试 ›</view>
+          </view>
+        </block>
+        <block wx:elif="{{poiList.length}}">
+          <view class="poi" wx:for="{{poiList}}" wx:key="id" data-index="{{index}}" bindtap="onNavigatePoi" hover-class="poi--hover">
+            <view class="poi__main">
+              <view class="poi__top">
+                <text class="poi__name ellipsis">{{item.name}}</text>
+                <text class="poi__dist num">{{item.distanceText}}</text>
+              </view>
+              <view class="poi__meta">
+                <text class="pill pill--line poi__tag">{{item.tag}}</text>
+                <text class="poi__addr ellipsis">{{item.address}}</text>
+              </view>
+            </view>
+            <view class="btn-mini poi__nav" data-index="{{index}}" catchtap="onNavigatePoi">导航</view>
+          </view>
+          <view wx:if="{{poiSource === 'amap'}}" class="data-source">数据来源：高德地图（未连接时不会显示模拟数据）</view>
+          <view wx:if="{{poiCount > poiList.length}}" class="poi-more" bindtap="onOpenNearby">
+            还有 {{poiCount - poiList.length}} 个收购点，查看全部 ›
+          </view>
+        </block>
+        <view wx:else class="inline-empty">
+          <text class="inline-empty__text">高德地图返回 0 条结果：附近暂未找到收购点，可去附近页扩大搜索半径或更换位置。</text>
+          <view class="btn-text" bindtap="onOpenNearby">附近页 ›</view>
+        </view>
+      </block>
+
+      <view wx:elif="{{locationText}}" class="inline-empty">
+        <text class="inline-empty__text">只填写了地址，还没有坐标；绑定坐标后才能查附近收购点。</text>
+        <view class="btn-text" bindtap="onBindLocation">去绑定坐标 ›</view>
+      </view>
+    </view>
+
+    <!-- 成熟度趋势 -->
+    <view class="card panel">
+      <section-head title="适熟比例趋势" desc="按识别时间先后" />
+      <block wx:if="{{hasTrend}}">
+        <line-chart history="{{trendValues}}" labels="{{trendLabels}}" height="{{180}}" digits="{{0}}" unit="%" />
+        <view class="trend-foot">最近一次适熟 {{latestSuitableText}} · 共 {{recordCount}} 次识别</view>
+      </block>
+      <view wx:else class="inline-empty">
+        <text class="inline-empty__text">{{trendHint}}</text>
+        <view class="btn-text" bindtap="onDetect">去识别 ›</view>
+      </view>
+    </view>
+
+    <!-- 最近识别记录 -->
+    <view class="card panel">
+      <section-head
+        title="最近识别"
+        desc="最多显示 5 条"
+        action-text="{{recordCount > 5 ? '全部记录' : ''}}"
+        bindaction="onGoRecords"
+      />
+      <block wx:if="{{recent.length}}">
+        <view
+          class="rec"
+          wx:for="{{recent}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onOpenRecord"
+          hover-class="rec--hover"
+        >
+          <image wx:if="{{item.image}}" class="rec__thumb" src="{{item.image}}" mode="aspectFill" lazy-load />
+          <view wx:else class="rec__thumb rec__thumb--empty">🍎</view>
+          <view class="rec__main">
+            <view class="row-between">
+              <text class="rec__time num">{{item.time}}</text>
+              <text class="rec__suitable num">{{item.suitableText}}</text>
+            </view>
+            <view class="rec__meta">{{item.total}} 果 · 约 {{item.yieldText}} · {{item.engineLabel}}</view>
+            <grade-bar counts="{{item.counts}}" total="{{item.total}}" show-legend="{{false}}" />
+          </view>
+          <view class="arrow rec__arrow"></view>
+        </view>
+      </block>
+      <empty-state
+        wx:else
+        icon="📷"
+        title="还没有识别记录"
+        desc="给这块地拍一次照片，就能看到它的成熟度数据。"
+        action-text="去识别"
+        bindaction="onDetect"
+      />
+    </view>
+
+    <!-- 农事记录 -->
+    <view class="card panel">
+      <section-head title="农事记录" desc="{{activityCount}} 条" action-text="+ 记录农事" bindaction="onOpenActivity" />
+      <view wx:if="{{activities.length}}" class="timeline">
+        <view class="tl" wx:for="{{activities}}" wx:key="id">
+          <view class="tl__rail">
+            <view class="tl__dot"></view>
+            <view wx:if="{{index < activities.length - 1}}" class="tl__line"></view>
+          </view>
+          <view class="tl__body">
+            <view class="tl__head">
+              <view class="tl__head-left">
+                <text class="pill {{item.typeClass}}">{{item.typeName}}</text>
+                <text class="tl__title ellipsis">{{item.title}}</text>
+              </view>
+              <text class="tl__date">{{item.date}}</text>
+            </view>
+            <view wx:if="{{item.note}}" class="tl__note">{{item.note}}</view>
+            <view class="tl__actions">
+              <text class="tl__del" data-id="{{item.id}}" catchtap="onDeleteActivity">删除</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="inline-empty">
+        <text class="inline-empty__text">还没有农事记录，把修剪、施肥、喷药记下来方便复盘。</text>
+        <view class="btn-text" bindtap="onOpenActivity">+ 记录农事 ›</view>
+      </view>
+    </view>
+
+    <!-- 操作 -->
+    <view class="actions">
+      <view class="btn-primary btn-primary--block" bindtap="onDetect">去识别这块地</view>
+      <view class="btn-ghost btn-ghost--block mt-24" bindtap="onEdit">编辑地块</view>
+    </view>
+    <view class="foot-note">识别记录与农事记录保存在本机 · 示例数据仅供参考</view>
+    <view class="safe-bottom"></view>
+  </block>
+</view>
+
+<!-- 农事记录弹层 -->
+<view wx:if="{{showActivity}}" class="modal" catchtouchmove="noop">
+  <view class="modal__mask" bindtap="onCloseActivity"></view>
+  <view class="modal__panel" catchtap="noop">
+    <view class="modal__head">
+      <text class="modal__title">记录农事</text>
+      <text class="modal__close" bindtap="onCloseActivity">✕</text>
+    </view>
+
+    <view class="modal__row">
+      <text class="modal__label">类型</text>
+      <picker class="modal__control" range="{{activityTypeNames}}" value="{{activityForm.typeIndex}}" bindchange="onActivityTypeChange">
+        <view class="modal__picker">
+          <text class="modal__value">{{activityTypeName}}</text>
+          <view class="arrow"></view>
+        </view>
+      </picker>
+    </view>
+
+    <view class="modal__row">
+      <text class="modal__label">日期</text>
+      <picker class="modal__control" mode="date" value="{{activityForm.date}}" end="{{today}}" bindchange="onActivityDateChange">
+        <view class="modal__picker">
+          <text class="modal__value num">{{activityForm.date}}</text>
+          <view class="arrow"></view>
+        </view>
+      </picker>
+    </view>
+
+    <view class="modal__row">
+      <text class="modal__label">标题</text>
+      <input
+        class="modal__input"
+        value="{{activityForm.title}}"
+        maxlength="20"
+        bindinput="onActivityTitleInput"
+        placeholder="不填默认用类型名"
+        placeholder-class="ph"
+      />
+    </view>
+
+    <view class="modal__block">
+      <text class="modal__label">备注</text>
+      <textarea
+        class="modal__textarea"
+        value="{{activityForm.note}}"
+        maxlength="60"
+        bindinput="onActivityNoteInput"
+        placeholder="如：有机肥 3 方/亩，放射沟施"
+        placeholder-class="ph"
+        auto-height
+      ></textarea>
+    </view>
+
+    <view class="modal__actions">
+      <view class="btn-primary btn-primary--block" bindtap="onSubmitActivity">保存农事</view>
+    </view>
+  </view>
+</view>

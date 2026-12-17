@@ -1,0 +1,33 @@
+.gb__bar {
+  height: 16rpx;
+  border-radius: 10rpx;
+  overflow: hidden;
+  display: flex;
+  background: #f0eee5;
+}
+.gb__seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+.gb__seg--unripe { background: #7fa35c; }
+.gb__seg--mature { background: #c94f45; }
+.gb__seg--overripe { background: #8c6239; }
+.gb__legend {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 14rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: #6e7a6f;
+  flex-wrap: wrap;
+}
+.gb__item { display: flex; align-items: center; }
+.gb__dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  display: inline-block;
+}
+.gb__dot--unripe { background: #7fa35c; }
+.gb__dot--mature { background: #c94f45; }
+.gb__dot--overripe { background: #8c6239; }

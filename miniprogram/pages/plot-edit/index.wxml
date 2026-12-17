@@ -1,0 +1,247 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--plain">
+  <view wx:if="{{mode === 'edit' && recordCount > 0}}" class="tip">
+    该地块已有 {{recordCount}} 条识别记录，保存后在「地块详情」可查看成熟度趋势
+  </view>
+
+  <view class="card form">
+    <!-- 名称 -->
+    <view class="field">
+      <view class="field__label">地块名称<text class="req">*</text></view>
+      <input
+        class="field__input {{errors.name ? 'field__input--error' : ''}}"
+        value="{{form.name}}"
+        data-field="name"
+        bindinput="onInput"
+        maxlength="20"
+        placeholder="如：东坡 3 号园"
+        placeholder-class="ph"
+      />
+    </view>
+    <view wx:if="{{errors.name}}" class="field__err">{{errors.name}}</view>
+
+    <!-- 品种 -->
+    <view class="field">
+      <view class="field__label">品种<text class="req">*</text></view>
+      <picker class="field__flex" range="{{varieties}}" range-key="name" value="{{varietyIndex}}" bindchange="onVarietyChange">
+        <view class="field__picker">
+          <text class="field__value">{{varietyName}}</text>
+          <view class="arrow"></view>
+        </view>
+      </picker>
+    </view>
+
+    <view class="divider"></view>
+
+    <!-- 树龄 -->
+    <view class="field">
+      <view class="field__label">树龄</view>
+      <view class="field__flex field__row">
+        <input
+          class="field__input field__input--num {{errors.treeAge ? 'field__input--error' : ''}}"
+          type="number"
+          value="{{form.treeAge}}"
+          data-field="treeAge"
+          bindinput="onInput"
+          placeholder="如：8"
+          placeholder-class="ph"
+        />
+        <text class="field__unit">年</text>
+      </view>
+    </view>
+    <view wx:if="{{errors.treeAge}}" class="field__err">{{errors.treeAge}}</view>
+
+    <!-- 面积 -->
+    <view class="field">
+      <view class="field__label">面积</view>
+      <view class="field__flex field__row">
+        <input
+          class="field__input field__input--num {{errors.areaMu ? 'field__input--error' : ''}}"
+          type="digit"
+          value="{{form.areaMu}}"
+          data-field="areaMu"
+          bindinput="onInput"
+          placeholder="如：12.5"
+          placeholder-class="ph"
+        />
+        <text class="field__unit">亩</text>
+      </view>
+    </view>
+    <view wx:if="{{errors.areaMu}}" class="field__err">{{errors.areaMu}}</view>
+
+    <!-- 株数 -->
+    <view class="field">
+      <view class="field__label">株数</view>
+      <view class="field__flex field__row">
+        <input
+          class="field__input field__input--num {{errors.treeCount ? 'field__input--error' : ''}}"
+          type="number"
+          value="{{form.treeCount}}"
+          data-field="treeCount"
+          bindinput="onInput"
+          placeholder="如：420"
+          placeholder-class="ph"
+        />
+        <text class="field__unit">株</text>
+      </view>
+    </view>
+    <view wx:if="{{errors.treeCount}}" class="field__err">{{errors.treeCount}}</view>
+
+    <!-- 参考产区（可选，首项不指定；不限制果园所在地） -->
+    <view class="field">
+      <view class="field__label">参考产区</view>
+      <picker class="field__flex" range="{{regions}}" range-key="name" value="{{regionIndex}}" bindchange="onRegionChange">
+        <view class="field__picker">
+          <text class="field__value">{{regionName}}</text>
+          <view class="arrow"></view>
+        </view>
+      </picker>
+    </view>
+    <view class="region-hint">{{regionHint}}</view>
+    <view wx:if="{{refRegionText}}" class="region-ref">{{refRegionText}}</view>
+
+    <view class="divider"></view>
+
+    <!-- 备注 -->
+    <view class="field field--block">
+      <view class="field__label">备注</view>
+      <textarea
+        class="field__textarea {{errors.note ? 'field__input--error' : ''}}"
+        value="{{form.note}}"
+        data-field="note"
+        bindinput="onInput"
+        maxlength="100"
+        placeholder="如：阳坡，树势中庸，滴灌条件好"
+        placeholder-class="ph"
+        auto-height
+      ></textarea>
+    </view>
+    <view wx:if="{{errors.note}}" class="field__err">{{errors.note}}</view>
+  </view>
+
+  <!-- 果园位置：任意坐标或手填地址；绑定一次长期使用 -->
+  <view class="card loc">
+    <view class="loc__head">
+      <view class="loc__title">果园位置</view>
+      <view class="loc__badge {{hasLocation ? 'loc__badge--on' : ''}}">{{hasLocation ? '已绑定' : (hasAddressText ? '仅地址' : '未绑定')}}</view>
+    </view>
+    <view class="loc__hint">支持任意果园位置，不限于 18 个产区。绑定一次长期使用：天气、预警和附近收购点都用这个位置；选点后首页天气、行情与附近收购点也会跟随。</view>
+
+    <block wx:if="{{hasLocation}}">
+      <view class="loc__info">
+        <view class="loc__row">
+          <text class="loc__label">位置</text>
+          <text class="loc__value">{{locText || coordText}}</text>
+        </view>
+        <view class="loc__row">
+          <text class="loc__label">经纬度</text>
+          <text class="loc__value num">{{coordText}}</text>
+        </view>
+        <view wx:if="{{locationVia}}" class="loc__via">来源：{{locationVia}}</view>
+      </view>
+    </block>
+    <view wx:elif="{{hasAddressText}}" class="loc__empty">
+      <text>未绑定坐标：将按手填地址保存。绑定坐标后天气和附近收购点会更准确。</text>
+    </view>
+    <view wx:else class="loc__empty">
+      <text>还没有绑定位置或填写地址。可用地图选点、当前定位、搜索城市，或直接在下方填写详细地址。</text>
+    </view>
+
+    <view class="loc__actions">
+      <view class="loc__btn" bindtap="onChooseLocation">地图选点</view>
+      <view class="loc__btn" bindtap="onUseCurrentLocation">使用当前定位</view>
+      <view wx:if="{{regionIndex > 0 && !hasLocation}}" class="loc__btn" bindtap="onUseRegionCenter">用地区中心</view>
+      <view wx:if="{{hasLocation}}" class="loc__btn loc__btn--danger" bindtap="onClearLocation">清除位置</view>
+    </view>
+
+    <!-- 手动填写详细地址（无需定位；无坐标也可保存） -->
+    <view class="loc__edit">
+      <view class="loc__edit-label">详细地址（可手填）</view>
+      <input
+        class="loc__edit-input"
+        value="{{location.address}}"
+        data-field="address"
+        bindinput="onLocFieldInput"
+        maxlength="80"
+        placeholder="如：山东省烟台市栖霞市桃村镇东坡村"
+        placeholder-class="ph"
+      />
+      <view class="loc__edit-label">城市 / 区县（选填）</view>
+      <input
+        class="loc__edit-input"
+        value="{{location.city}}"
+        data-field="city"
+        bindinput="onLocFieldInput"
+        maxlength="20"
+        placeholder="如：烟台市 / 栖霞市"
+        placeholder-class="ph"
+      />
+    </view>
+    <view wx:if="{{errors.address}}" class="field__err loc__err">{{errors.address}}</view>
+
+    <!-- 城市 / 产区搜索（定位不可用时的兜底） -->
+    <view class="city">
+      <view class="city__row">
+        <input
+          class="city__input"
+          value="{{cityQuery}}"
+          maxlength="20"
+          confirm-type="search"
+          placeholder="搜索城市 / 产区，如：栖霞、洛川"
+          placeholder-class="ph"
+          bindinput="onCityInput"
+          bindconfirm="onSearchCity"
+        />
+        <view class="btn-mini btn-mini--solid city__btn {{citySearching ? 'is-busy' : ''}}" bindtap="onSearchCity">
+          {{citySearching ? '搜索中' : '搜索'}}
+        </view>
+      </view>
+      <view wx:if="{{cityTip}}" class="city__tip">{{cityTip}}</view>
+      <view wx:if="{{cityResults.length}}" class="city__list">
+        <view
+          class="city__item"
+          wx:for="{{cityResults}}"
+          wx:key="id"
+          data-index="{{index}}"
+          bindtap="onPickCity"
+          hover-class="city__item--hover"
+        >
+          <view class="city__item-main">
+            <view class="city__item-name">{{item.name}}</view>
+            <view class="city__item-meta">{{item.adm1}}{{item.adm2}}{{item.district && item.district !== item.name ? ' · ' + item.district : ''}}</view>
+          </view>
+          <text class="city__item-pick">选为位置</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{hasLocation}}" class="loc__nearby" bindtap="onGoNearby">
+      <text>查看这块地附近的收购点</text>
+      <view class="arrow"></view>
+    </view>
+  </view>
+
+  <!-- 预计产量预览 -->
+  <view wx:if="{{yieldText}}" class="card preview">
+    <view class="preview__main">
+      <text class="preview__label">预计产量</text>
+      <text class="preview__num num">{{yieldText}}</text>
+    </view>
+    <view class="preview__desc">按「株数 × 树龄估算单株产量」粗算，仅作参考</view>
+  </view>
+
+  <view class="tip tip--quiet">
+    <text>面积填亩、株数按实际定植株数填写；数据保存在本机，可随时编辑。</text>
+  </view>
+
+  <!-- 操作 -->
+  <view class="actions">
+    <view class="btn-primary btn-primary--block {{submitting ? 'is-disabled' : ''}}" bindtap="onSubmit">
+      {{mode === 'edit' ? '保存地块' : '创建地块'}}
+    </view>
+    <view class="btn-ghost btn-ghost--block mt-24" bindtap="onCancel">取消</view>
+    <view wx:if="{{mode === 'edit'}}" class="btn-danger" bindtap="onDelete">删除该地块</view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

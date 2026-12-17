@@ -1,0 +1,170 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--tab">
+  <!-- 统计卡（仅统计我的记录，示例不计入） -->
+  <view class="card stats">
+    <view class="stats__grid">
+      <view class="stats__item">
+        <text class="stats__num num">{{stats.count}}</text>
+        <text class="stats__label">识别次数</text>
+      </view>
+      <view class="stats__item stats__item--line">
+        <text class="stats__num num">{{stats.totalApples}}</text>
+        <text class="stats__label">累计果实</text>
+      </view>
+      <view class="stats__item">
+        <text class="stats__num num stats__num--accent">{{stats.avgSuitableText}}</text>
+        <text class="stats__label">平均适熟</text>
+      </view>
+    </view>
+    <view class="stats__foot">
+      <text class="stats__foot-text">累计估重 {{stats.yieldText}}</text>
+      <text class="stats__foot-link" bindtap="onGoOrchard">地块管理 ›</text>
+    </view>
+  </view>
+
+  <!-- 地块筛选 chips（只作用于我的记录） -->
+  <scroll-view class="chips-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="chips">
+      <view
+        wx:for="{{chips}}"
+        wx:key="key"
+        class="chip {{activePlotId === item.id ? 'chip--active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onTapChip"
+      >
+        <text class="chip__name">{{item.name}}</text>
+        <text class="chip__count">{{item.count}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 首次加载骨架 -->
+  <block wx:if="{{loading && !loaded}}">
+    <view class="card skeleton">
+      <view class="loading-line skeleton__line" style="width: 46%"></view>
+      <view class="loading-line skeleton__line" style="width: 88%"></view>
+      <view class="loading-line skeleton__line" style="width: 70%"></view>
+    </view>
+    <view class="card skeleton">
+      <view class="loading-line skeleton__line" style="width: 52%"></view>
+      <view class="loading-line skeleton__line" style="width: 92%"></view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 我的记录 -->
+    <block wx:if="{{groups.length}}">
+      <view class="group" wx:for="{{groups}}" wx:key="label" wx:for-item="group">
+        <view class="group__head">
+          <text class="group__label">{{group.label}}</text>
+          <text class="group__count">{{group.items.length}} 次识别</text>
+        </view>
+        <view
+          class="card record"
+          wx:for="{{group.items}}"
+          wx:key="id"
+          wx:for-item="rec"
+          data-id="{{rec.id}}"
+          bindtap="onOpenRecord"
+          hover-class="card--hover"
+        >
+          <image wx:if="{{rec.image}}" class="record__thumb" src="{{rec.image}}" mode="aspectFill" lazy-load />
+          <view wx:else class="record__thumb record__thumb--empty">🍎</view>
+          <view class="record__main">
+            <view class="row-between">
+              <view class="record__plot ellipsis">{{rec.plotName}}</view>
+              <text class="record__time num">{{rec.time}}</text>
+            </view>
+            <view class="record__meta">
+              <text class="pill pill--line record__variety">{{rec.varietyName}}</text>
+              <text class="record__engine">{{rec.engineLabel}}</text>
+            </view>
+            <grade-bar counts="{{rec.counts}}" total="{{rec.total}}" show-legend="{{false}}" />
+            <view class="row-between record__foot">
+              <view class="record__suitable">适熟 <text class="num record__suitable-num">{{rec.suitableText}}</text></view>
+              <text class="record__total">{{rec.total}} 果 · 约 {{rec.yieldText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空态：我的记录为空 -->
+    <view wx:elif="{{!hasAnyRecord}}" class="card empty-card">
+      <empty-state
+        icon="🗂"
+        title="还没有识别记录"
+        desc="拍一张果树照片，自动分出未熟 / 适熟 / 过熟，给出采摘建议，并沉淀到你的地块；也可以先看看下方的示例记录。"
+        action-text="去拍一张"
+        bindaction="onGoDetect"
+      />
+      <view class="empty-card__link" bindtap="onGoOrchard">先去创建我的地块 ›</view>
+    </view>
+
+    <!-- 空态：筛选后无记录 -->
+    <view wx:elif="{{filteredEmpty}}" class="card empty-card">
+      <empty-state
+        icon="🌱"
+        title="「{{activePlotName}}」还没有记录"
+        desc="对这块地拍一次照片，就能看到它的成熟度变化。"
+        action-text="查看全部记录"
+        bindaction="onClearFilter"
+      />
+    </view>
+
+    <!-- 兜底空态 -->
+    <view wx:else class="card empty-card">
+      <empty-state
+        icon="🍎"
+        title="暂无识别记录"
+        desc="切换地块筛选看看，或先去识别一张照片。"
+        action-text="去识别"
+        bindaction="onGoDetect"
+      />
+    </view>
+
+    <!-- 示例记录（演示）：只读、常驻展示，不计入统计/筛选 -->
+    <view class="demo">
+      <view class="demo__head">
+        <view class="demo__title-wrap">
+          <text class="demo__title">示例记录（演示）</text>
+          <text class="demo__badge">只读</text>
+        </view>
+        <text class="demo__count">{{demoRecords.length}} 条</text>
+      </view>
+      <view class="demo__desc">内置示例，帮你了解识别记录长什么样；不会计入你的识别次数、统计和地块筛选。</view>
+
+      <view
+        class="card record demo-card"
+        wx:for="{{demoRecords}}"
+        wx:key="id"
+        wx:for-item="demo"
+        data-id="{{demo.id}}"
+        bindtap="onOpenDemoRecord"
+        hover-class="card--hover"
+      >
+        <image wx:if="{{demo.image}}" class="record__thumb" src="{{demo.image}}" mode="aspectFill" lazy-load />
+        <view wx:else class="record__thumb record__thumb--empty">🍎</view>
+        <view class="record__main">
+          <view class="row-between">
+            <view class="record__plot ellipsis">{{demo.plotName}}</view>
+            <text class="record__time num">{{demo.time}}</text>
+          </view>
+          <view class="record__meta">
+            <text class="pill pill--line record__variety">{{demo.varietyName}}</text>
+            <text class="demo-tag">示例</text>
+          </view>
+          <grade-bar counts="{{demo.counts}}" total="{{demo.total}}" show-legend="{{false}}" />
+          <view class="row-between record__foot">
+            <view class="record__suitable">适熟 <text class="num record__suitable-num">{{demo.suitableText}}</text></view>
+            <text class="record__total">{{demo.total}} 果 · 约 {{demo.yieldText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!demoRecords.length}}" class="demo__empty">示例记录暂时不可用，请稍后重试。</view>
+    </view>
+
+    <view class="foot-note">我的识别记录保存在本机 · 示例记录仅供演示，不计入统计</view>
+  </block>
+</view>

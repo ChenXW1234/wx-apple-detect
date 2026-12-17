@@ -1,0 +1,36 @@
+.empty {
+  padding: 72rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.empty__icon {
+  font-size: calc(72rpx * var(--fs, 1));
+  line-height: 1;
+  opacity: 0.9;
+}
+.empty__title {
+  margin-top: 24rpx;
+  font-size: calc(30rpx * var(--fs, 1));
+  font-weight: 600;
+  color: #1f2a20;
+}
+.empty__desc {
+  margin-top: 12rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  color: #6e7a6f;
+  text-align: center;
+  line-height: 1.6;
+  max-width: 540rpx;
+}
+.empty__action {
+  margin-top: 32rpx;
+  height: 72rpx;
+  padding: 0 44rpx;
+  border-radius: 36rpx;
+  background: #2f7a45;
+  color: #fff;
+  font-size: calc(26rpx * var(--fs, 1));
+  display: flex;
+  align-items: center;
+}

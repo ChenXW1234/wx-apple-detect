@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "地块详情",
+  "usingComponents": {
+    "line-chart": "/components/line-chart/index",
+    "ring-chart": "/components/ring-chart/index",
+    "grade-bar": "/components/grade-bar/index",
+    "empty-state": "/components/empty-state/index",
+    "section-head": "/components/section-head/index"
+  }
+}

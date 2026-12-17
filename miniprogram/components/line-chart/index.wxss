@@ -1,0 +1,101 @@
+.lc {
+  width: 100%;
+  position: relative;
+}
+.lc__main {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  position: relative;
+}
+.lc__axis {
+  width: 72rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 8rpx 22rpx 0;
+  flex-shrink: 0;
+}
+.lc__ytick {
+  font-size: calc(18rpx * var(--fs, 1));
+  color: #9aa398;
+  text-align: right;
+  line-height: 1;
+}
+.lc__body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 22rpx;
+}
+.lc__grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 22rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.lc__gridline {
+  height: 1rpx;
+  background: rgba(231, 227, 216, 0.9);
+}
+.lc__bars {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 3rpx;
+}
+.lc__bar-wrap {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.lc__bar {
+  width: 100%;
+  max-width: 26rpx;
+  border-radius: 6rpx 6rpx 2rpx 2rpx;
+  min-height: 3rpx;
+  transition: height 0.3s ease;
+}
+.lc__bar--forecast {
+  opacity: 0.72;
+  border: 1rpx dashed rgba(199, 154, 59, 0.85);
+}
+.lc__x {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.lc__xtick {
+  font-size: calc(18rpx * var(--fs, 1));
+  color: #9aa398;
+  line-height: 1;
+}
+
+.lc__val {
+  position: absolute;
+  top: -26rpx;
+  font-size: calc(18rpx * var(--fs, 1));
+  color: #6e7a6f;
+  white-space: nowrap;
+}
+.lc__bar-wrap {
+  position: relative;
+}
+.lc--sparse .lc__bar {
+  max-width: 44rpx;
+}

@@ -1,0 +1,20 @@
+# Apple-maturity inference backend - verified dependency pins
+# Python 3.13.9 (D:\miniconda\python.exe) on Windows CPU.
+# torch/torchvision come from https://download.pytorch.org/whl/cpu:
+#   .venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 torchvision==0.29.2
+# Everything else installs from the default (Tsinghua) mirror.
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.237
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+python-multipart==0.0.34
+pillow==13.0.0
+pi-heif==1.4.0
+numpy==2.5.4
+opencv-python==5.1.0.95
+pydantic==2.14.4
+onnx==1.23.2
+onnxruntime==1.32.0
+httpx==0.29.0
+pytest==9.2.0

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "拍照识别",
+  "usingComponents": {
+    "section-head": "/components/section-head/index",
+    "grade-bar": "/components/grade-bar/index"
+  }
+}

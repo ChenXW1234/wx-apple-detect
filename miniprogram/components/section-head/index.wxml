@@ -1,0 +1,7 @@
+<view class="head">
+  <view class="head__main">
+    <view class="head__title">{{title}}</view>
+    <view wx:if="{{desc}}" class="head__desc">{{desc}}</view>
+  </view>
+  <view wx:if="{{actionText}}" class="head__action" bindtap="onAction">{{actionText}}<text class="head__arrow">›</text></view>
+</view>

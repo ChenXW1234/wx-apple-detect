@@ -1,0 +1,91 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<!-- pages/poster/index.wxml — 分享海报 -->
+<view class="page page--plain poster">
+  <!-- 无记录 -->
+  <view class="card empty-card" wx:if="{{mode === 'none'}}">
+    <empty-state
+      icon="🖼"
+      title="还没有可分享的记录"
+      desc="先去识别一次苹果，记录会自动保存，再回来生成地块海报。"
+      actionText="去识别"
+      bind:action="onActionEmpty"
+    />
+  </view>
+
+  <block wx:else>
+    <!-- 记录选择 -->
+    <view class="card picker-card">
+      <view class="picker-card__head">
+        <view class="picker-card__title">选择记录</view>
+        <view class="picker-card__hint">默认最近一次识别</view>
+      </view>
+      <scroll-view class="rec-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="rec-scroll__inner">
+          <view
+            class="rec-chip {{index === recordIndex ? 'rec-chip--active' : ''}}"
+            wx:for="{{records}}"
+            wx:key="id"
+            data-index="{{index}}"
+            bindtap="onTapRecord"
+          >
+            <view class="rec-chip__label">{{item.label}}</view>
+            <view class="rec-chip__meta">{{item.varietyName}} · 适熟 {{item.matureText}}</view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="selected" wx:if="{{selected}}">
+        <view class="selected__item">
+          <text class="selected__k">地块</text>
+          <text class="selected__v">{{selected.plotName}}</text>
+        </view>
+        <view class="selected__item">
+          <text class="selected__k">品种</text>
+          <text class="selected__v">{{selected.varietyName}}</text>
+        </view>
+        <view class="selected__item">
+          <text class="selected__k">识别时间</text>
+          <text class="selected__v">{{selected.dateText}}</text>
+        </view>
+        <view class="selected__item">
+          <text class="selected__k">适熟比例</text>
+          <text class="selected__v selected__v--accent">{{selected.matureText}} · {{selected.totalText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 海报预览 -->
+    <view class="card preview">
+      <view class="preview__head">
+        <view class="preview__title">海报预览</view>
+        <view class="preview__size">750 × 1200</view>
+      </view>
+      <view class="preview__stage">
+        <image
+          wx:if="{{mode === 'image' && posterPath}}"
+          class="poster-img"
+          src="{{posterPath}}"
+          mode="widthFix"
+          bindtap="onPreview"
+        />
+        <canvas wx:if="{{mode === 'canvas'}}" type="2d" id="poster-canvas" class="poster-canvas"></canvas>
+        <view wx:if="{{mode === 'error'}}" class="preview__error">
+          <view class="preview__error-text">{{error}}</view>
+          <view class="btn-mini btn-mini--solid" bindtap="onRetry">重新生成</view>
+        </view>
+        <view wx:if="{{loading || rendering}}" class="preview__loading">
+          <view class="preview__spinner"></view>
+          <view class="preview__loading-text">{{loading ? '正在准备数据…' : '正在绘制海报…'}}</view>
+        </view>
+      </view>
+      <view class="preview__notice" wx:if="{{notice}}">{{notice}}</view>
+      <view class="preview__tip">点击海报可放大查看；保存后可在相册中直接转发</view>
+    </view>
+
+    <!-- 操作 -->
+    <view class="actions">
+      <button class="btn-primary btn-primary--block" bindtap="onSave">保存到相册</button>
+      <button class="btn-ghost btn-primary--block actions__share" open-type="share">分享给好友</button>
+    </view>
+    <view class="foot-note">示例数据仅供参考 · 微信搜索 果识</view>
+  </block>
+</view>

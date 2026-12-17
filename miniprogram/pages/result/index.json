@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "识别结果",
+  "usingComponents": {
+    "detect-overlay": "/components/detect-overlay/index",
+    "ring-chart": "/components/ring-chart/index",
+    "grade-bar": "/components/grade-bar/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "note": "24 page screenshots (4th-round UI) + refreshed home (no-market layout); round-5 account/empty/sample/location UI verified by tests and live devtools checks, not all recaptured. See docs/VERIFICATION.md §7.",
+  "total": 24,
+  "pagesCovered": 13,
+  "items": [
+    {
+      "file": "01-home.png",
+      "name": "01-home",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-15T07:44:24.013Z"
+    },
+    {
+      "file": "01b-home-lower.png",
+      "name": "01b-home-lower",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-15T07:41:41.280Z"
+    },
+    {
+      "file": "01c-home-lower2.png",
+      "name": "01c-home-lower2",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-14T11:46:38.169Z"
+    },
+    {
+      "file": "02-detect.png",
+      "name": "02-detect",
+      "page": "/pages/detect/index",
+      "capturedAt": "2026-12-14T11:25:33.135Z"
+    },
+    {
+      "file": "04-result.png",
+      "name": "04-result",
+      "page": "/pages/result/index",
+      "capturedAt": "2026-12-14T11:49:21.009Z"
+    },
+    {
+      "file": "04b-result-lower.png",
+      "name": "04b-result-lower",
+      "page": "/pages/result/index",
+      "capturedAt": "2026-12-14T11:49:28.767Z"
+    },
+    {
+      "file": "06-market-price.png",
+      "name": "06-market-price",
+      "page": "/pages/market/index",
+      "capturedAt": "2026-12-14T11:47:55.832Z"
+    },
+    {
+      "file": "06b-market-price-lower.png",
+      "name": "06b-market-price-lower",
+      "page": "/pages/market/index",
+      "capturedAt": "2026-12-14T11:48:02.889Z"
+    },
+    {
+      "file": "07-records.png",
+      "name": "07-records",
+      "page": "/pages/records/index",
+      "capturedAt": "2026-12-14T11:26:17.622Z"
+    },
+    {
+      "file": "08-record-detail.png",
+      "name": "08-record-detail",
+      "page": "/pages/record-detail/index",
+      "capturedAt": "2026-12-14T11:26:24.779Z"
+    },
+    {
+      "file": "09-orchard.png",
+      "name": "09-orchard",
+      "page": "/pages/orchard/index",
+      "capturedAt": "2026-12-14T11:26:31.571Z"
+    },
+    {
+      "file": "10-plot-detail.png",
+      "name": "10-plot-detail",
+      "page": "/pages/plot-detail/index",
+      "capturedAt": "2026-12-14T11:26:38.449Z"
+    },
+    {
+      "file": "10b-plot-edit.png",
+      "name": "10b-plot-edit",
+      "page": "/pages/plot-detail/index",
+      "capturedAt": "2026-12-14T11:26:44.536Z"
+    },
+    {
+      "file": "11-agent.png",
+      "name": "11-agent",
+      "page": "/pages/agent/index",
+      "capturedAt": "2026-12-14T11:26:51.161Z"
+    },
+    {
+      "file": "12-agent-answer.png",
+      "name": "12-agent-answer",
+      "page": "/pages/agent/index",
+      "capturedAt": "2026-12-14T11:27:00.939Z"
+    },
+    {
+      "file": "13-mine.png",
+      "name": "13-mine",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:36:36.259Z"
+    },
+    {
+      "file": "13b-mine-lower.png",
+      "name": "13b-mine-lower",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:35:07.136Z"
+    },
+    {
+      "file": "14-sources.png",
+      "name": "14-sources",
+      "page": "/pages/sources/index",
+      "capturedAt": "2026-12-14T11:30:54.298Z"
+    },
+    {
+      "file": "15-poster.png",
+      "name": "15-poster",
+      "page": "/pages/poster/index",
+      "capturedAt": "2026-12-14T11:28:07.956Z"
+    },
+    {
+      "file": "16-nearby.png",
+      "name": "16-nearby",
+      "page": "/pages/nearby/index",
+      "capturedAt": "2026-12-14T11:27:29.347Z"
+    },
+    {
+      "file": "16b-nearby-lower.png",
+      "name": "16b-nearby-lower",
+      "page": "/pages/nearby/index",
+      "capturedAt": "2026-12-14T11:27:36.469Z"
+    },
+    {
+      "file": "17-home-large.png",
+      "name": "17-home-large",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-14T11:32:14.103Z"
+    },
+    {
+      "file": "18-mine-large.png",
+      "name": "18-mine-large",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:33:31.979Z"
+    },
+    {
+      "file": "18b-mine-large-lower.png",
+      "name": "18b-mine-large-lower",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:33:39.219Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-home.png",
+      "name": "01-home",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-15T07:44:24.013Z"
+    },
+    {
+      "file": "01b-home-lower.png",
+      "name": "01b-home-lower",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-15T07:41:41.280Z"
+    },
+    {
+      "file": "01c-home-lower2.png",
+      "name": "01c-home-lower2",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-14T11:46:38.169Z"
+    },
+    {
+      "file": "02-detect.png",
+      "name": "02-detect",
+      "page": "/pages/detect/index",
+      "capturedAt": "2026-12-14T11:25:33.135Z"
+    },
+    {
+      "file": "04-result.png",
+      "name": "04-result",
+      "page": "/pages/result/index",
+      "capturedAt": "2026-12-14T11:49:21.009Z"
+    },
+    {
+      "file": "04b-result-lower.png",
+      "name": "04b-result-lower",
+      "page": "/pages/result/index",
+      "capturedAt": "2026-12-14T11:49:28.767Z"
+    },
+    {
+      "file": "06-market-price.png",
+      "name": "06-market-price",
+      "page": "/pages/market/index",
+      "capturedAt": "2026-12-14T11:47:55.832Z"
+    },
+    {
+      "file": "06b-market-price-lower.png",
+      "name": "06b-market-price-lower",
+      "page": "/pages/market/index",
+      "capturedAt": "2026-12-14T11:48:02.889Z"
+    },
+    {
+      "file": "07-records.png",
+      "name": "07-records",
+      "page": "/pages/records/index",
+      "capturedAt": "2026-12-14T11:26:17.622Z"
+    },
+    {
+      "file": "08-record-detail.png",
+      "name": "08-record-detail",
+      "page": "/pages/record-detail/index",
+      "capturedAt": "2026-12-14T11:26:24.779Z"
+    },
+    {
+      "file": "09-orchard.png",
+      "name": "09-orchard",
+      "page": "/pages/orchard/index",
+      "capturedAt": "2026-12-14T11:26:31.571Z"
+    },
+    {
+      "file": "10-plot-detail.png",
+      "name": "10-plot-detail",
+      "page": "/pages/plot-detail/index",
+      "capturedAt": "2026-12-14T11:26:38.449Z"
+    },
+    {
+      "file": "10b-plot-edit.png",
+      "name": "10b-plot-edit",
+      "page": "/pages/plot-detail/index",
+      "capturedAt": "2026-12-14T11:26:44.536Z"
+    },
+    {
+      "file": "11-agent.png",
+      "name": "11-agent",
+      "page": "/pages/agent/index",
+      "capturedAt": "2026-12-14T11:26:51.161Z"
+    },
+    {
+      "file": "12-agent-answer.png",
+      "name": "12-agent-answer",
+      "page": "/pages/agent/index",
+      "capturedAt": "2026-12-14T11:27:00.939Z"
+    },
+    {
+      "file": "13-mine.png",
+      "name": "13-mine",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:36:36.259Z"
+    },
+    {
+      "file": "13b-mine-lower.png",
+      "name": "13b-mine-lower",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:35:07.136Z"
+    },
+    {
+      "file": "14-sources.png",
+      "name": "14-sources",
+      "page": "/pages/sources/index",
+      "capturedAt": "2026-12-14T11:30:54.298Z"
+    },
+    {
+      "file": "15-poster.png",
+      "name": "15-poster",
+      "page": "/pages/poster/index",
+      "capturedAt": "2026-12-14T11:28:07.956Z"
+    },
+    {
+      "file": "16-nearby.png",
+      "name": "16-nearby",
+      "page": "/pages/nearby/index",
+      "capturedAt": "2026-12-14T11:27:29.347Z"
+    },
+    {
+      "file": "16b-nearby-lower.png",
+      "name": "16b-nearby-lower",
+      "page": "/pages/nearby/index",
+      "capturedAt": "2026-12-14T11:27:36.469Z"
+    },
+    {
+      "file": "17-home-large.png",
+      "name": "17-home-large",
+      "page": "/pages/home/index",
+      "capturedAt": "2026-12-14T11:32:14.103Z"
+    },
+    {
+      "file": "18-mine-large.png",
+      "name": "18-mine-large",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:33:31.979Z"
+    },
+    {
+      "file": "18b-mine-large-lower.png",
+      "name": "18b-mine-large-lower",
+      "page": "/pages/mine/index",
+      "capturedAt": "2026-12-14T11:33:39.219Z"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "01-home",
+      "path": "/pages/home/index"
+    },
+    {
+      "name": "01b-home-lower",
+      "path": "/pages/home/index"
+    },
+    {
+      "name": "01c-home-lower2",
+      "path": "/pages/home/index"
+    },
+    {
+      "name": "02-detect",
+      "path": "/pages/detect/index"
+    },
+    {
+      "name": "04-result",
+      "path": "/pages/result/index"
+    },
+    {
+      "name": "04b-result-lower",
+      "path": "/pages/result/index"
+    },
+    {
+      "name": "06-market-price",
+      "path": "/pages/market/index"
+    },
+    {
+      "name": "06b-market-price-lower",
+      "path": "/pages/market/index"
+    },
+    {
+      "name": "07-records",
+      "path": "/pages/records/index"
+    },
+    {
+      "name": "08-record-detail",
+      "path": "/pages/record-detail/index"
+    },
+    {
+      "name": "09-orchard",
+      "path": "/pages/orchard/index"
+    },
+    {
+      "name": "10-plot-detail",
+      "path": "/pages/plot-detail/index"
+    },
+    {
+      "name": "10b-plot-edit",
+      "path": "/pages/plot-detail/index"
+    },
+    {
+      "name": "11-agent",
+      "path": "/pages/agent/index"
+    },
+    {
+      "name": "12-agent-answer",
+      "path": "/pages/agent/index"
+    },
+    {
+      "name": "13-mine",
+      "path": "/pages/mine/index"
+    },
+    {
+      "name": "13b-mine-lower",
+      "path": "/pages/mine/index"
+    },
+    {
+      "name": "14-sources",
+      "path": "/pages/sources/index"
+    },
+    {
+      "name": "15-poster",
+      "path": "/pages/poster/index"
+    },
+    {
+      "name": "16-nearby",
+      "path": "/pages/nearby/index"
+    },
+    {
+      "name": "16b-nearby-lower",
+      "path": "/pages/nearby/index"
+    },
+    {
+      "name": "17-home-large",
+      "path": "/pages/home/index"
+    },
+    {
+      "name": "18-mine-large",
+      "path": "/pages/mine/index"
+    },
+    {
+      "name": "18b-mine-large-lower",
+      "path": "/pages/mine/index"
+    }
+  ],
+  "consoleErrors": [],
+  "startedAt": "2026-12-15T07:44:24.013Z",
+  "finishedAt": "2026-12-15T08:43:54.876Z"
+}

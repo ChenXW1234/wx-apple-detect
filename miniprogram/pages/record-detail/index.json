@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "识别记录详情",
+  "usingComponents": {
+    "detect-overlay": "/components/detect-overlay/index",
+    "ring-chart": "/components/ring-chart/index",
+    "grade-bar": "/components/grade-bar/index",
+    "section-head": "/components/section-head/index"
+  }
+}

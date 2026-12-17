@@ -1,0 +1,417 @@
+/* pages/nearby/index.wxss — 附近收购点 */
+.page {
+  padding-top: 20rpx;
+}
+
+/* 当前地块卡 */
+.head {
+  padding: 26rpx 28rpx;
+}
+.head__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.head__title {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(34rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+.head__switch {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 52rpx;
+  padding: 0 18rpx;
+  border-radius: 26rpx;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-size: calc(22rpx * var(--fs, 1));
+}
+.head__switch .arrow {
+  margin-left: 8rpx;
+  width: 12rpx;
+  height: 12rpx;
+}
+.head__addr {
+  margin-top: 12rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-2);
+  word-break: break-all;
+}
+.head__addr--warn {
+  color: var(--color-warn);
+}
+.head__coord {
+  margin-top: 4rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.head__edit {
+  margin-top: 10rpx;
+  text-align: right;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-primary);
+}
+
+/* 地块选择条 */
+.plot-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding-bottom: 14rpx;
+  border-bottom: 1rpx solid var(--color-line);
+}
+.plot-bar__picker {
+  flex: 1;
+  min-width: 0;
+}
+.plot-bar__row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 56rpx;
+}
+.plot-bar__row--static {
+  flex: 1;
+  min-width: 0;
+}
+.plot-bar__label {
+  flex-shrink: 0;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.plot-bar__name {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(25rpx * var(--fs, 1));
+  color: var(--color-text);
+  font-weight: 500;
+}
+.plot-bar__edit {
+  flex-shrink: 0;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-primary);
+  padding: 8rpx 0 8rpx 8rpx;
+}
+
+/* 查询位置卡（标题 + 来源徽标 / 地址 / 坐标 / 按钮行，适配大字号与换行） */
+.center {
+  margin-top: 16rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 20rpx;
+  background: #fbfaf5;
+}
+.center__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx 16rpx;
+}
+.center__title {
+  font-size: calc(28rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+.center__badge {
+  flex-shrink: 0;
+  height: 48rpx;
+  padding: 0 20rpx;
+  border-radius: 24rpx;
+  display: inline-flex;
+  align-items: center;
+  font-size: calc(22rpx * var(--fs, 1));
+  font-weight: 600;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+}
+.center__badge--mine,
+.center__badge--plot {
+  background: #eaf1f9;
+  color: var(--color-frost);
+}
+.center__badge--region {
+  background: #fdf1e4;
+  color: #8a5316;
+}
+.center__badge--none {
+  background: #f2efe4;
+  color: var(--color-text-2);
+}
+.center__coord {
+  margin-top: 8rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  line-height: 1.5;
+  color: var(--color-text-2);
+  word-break: break-all;
+}
+.center__addr {
+  margin-top: 10rpx;
+  font-size: calc(26rpx * var(--fs, 1));
+  line-height: 1.55;
+  color: var(--color-text);
+  word-break: break-all;
+}
+.center__badge--ref {
+  background: #fdf1e4;
+  color: #8a5316;
+}
+.center__hint {
+  margin-top: 12rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-3);
+}
+.center__hint--warn {
+  padding: 12rpx 16rpx;
+  border-radius: 14rpx;
+  background: #fdf1e4;
+  color: #8a5316;
+}
+.center__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+.center__btn {
+  flex: 1 1 auto;
+  min-width: 190rpx;
+  height: 68rpx;
+  padding: 0 22rpx;
+  border-radius: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(25rpx * var(--fs, 1));
+  background: #ffffff;
+  border: 1rpx solid var(--color-line);
+  color: var(--color-text-2);
+  white-space: nowrap;
+}
+.center__btn--primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+.center__btn--busy {
+  opacity: 0.65;
+}
+.center__plot-link {
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx dashed var(--color-line);
+  font-size: calc(24rpx * var(--fs, 1));
+  line-height: 1.5;
+  color: var(--color-primary);
+}
+
+/* 半径切换 */
+.radius {
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--color-line);
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+.radius__label {
+  flex-shrink: 0;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.chips {
+  flex: 1;
+  display: flex;
+  gap: 16rpx;
+}
+.chip {
+  flex: 1;
+  height: 60rpx;
+  border-radius: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(24rpx * var(--fs, 1));
+  background: #f4f1e6;
+  color: var(--color-text-2);
+}
+.chip--active {
+  background: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* 数据来源条 */
+.source {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 18rpx;
+  background: var(--color-primary-soft);
+}
+.source__dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  margin-top: 10rpx;
+  flex-shrink: 0;
+}
+.source__text {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(22rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-primary-deep);
+}
+.source--fixture {
+  background: #fdf1e4;
+}
+.source--fixture .source__dot {
+  background: var(--color-warn);
+}
+.source--fixture .source__text {
+  color: #8a5316;
+}
+
+/* 列表 */
+.list-head {
+  margin: 30rpx 6rpx 18rpx;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.poi {
+  margin-bottom: 20rpx;
+  padding: 26rpx 28rpx;
+}
+.poi__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.poi__name {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(30rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.4;
+}
+.poi__dist {
+  flex-shrink: 0;
+  font-size: calc(26rpx * var(--fs, 1));
+  color: var(--color-primary-deep);
+}
+.poi__tags {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.poi__tag {
+  height: 44rpx;
+  padding: 0 18rpx;
+  font-size: calc(21rpx * var(--fs, 1));
+}
+.poi__quote {
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.poi__addr {
+  margin-top: 12rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+.poi__actions {
+  margin-top: 18rpx;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16rpx;
+}
+.poi__call {
+  background: #f4f1e6;
+  color: var(--color-text-2);
+  font-family: 'DIN Alternate', 'Helvetica Neue', sans-serif;
+}
+.poi__nav {
+  padding: 0 34rpx;
+}
+
+/* 加载 / 错误 / 空态 / 页脚 */
+.skeleton {
+  margin-top: 24rpx;
+}
+.skeleton__line {
+  margin-bottom: 20rpx;
+}
+.skeleton__line:last-child {
+  margin-bottom: 0;
+}
+.error {
+  margin-top: 24rpx;
+  text-align: center;
+  padding: 34rpx 28rpx 28rpx;
+}
+.error__title {
+  font-size: calc(30rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+.error__text {
+  margin-top: 14rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  line-height: 1.65;
+  color: var(--color-text-2);
+  word-break: break-all;
+  text-align: left;
+  background: #fbfaf5;
+  border-radius: 16rpx;
+  padding: 16rpx 20rpx;
+}
+.error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+.error__btn {
+  flex: 1 1 200rpx;
+  min-width: 200rpx;
+}
+.error__mini {
+  height: 68rpx;
+  padding: 0 30rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+}
+.error__hint {
+  margin-top: 20rpx;
+  font-size: calc(21rpx * var(--fs, 1));
+  line-height: 1.55;
+  color: var(--color-text-3);
+}
+.empty-card {
+  margin-top: 24rpx;
+}
+.foot-note {
+  margin-top: 30rpx;
+  padding: 0 20rpx;
+  text-align: center;
+  font-size: calc(22rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-3);
+}

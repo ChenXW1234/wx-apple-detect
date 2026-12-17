@@ -1,0 +1,120 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--plain">
+  <!-- 当前查询位置 -->
+  <view class="card head">
+    <!-- 地块选择（用于把位置设为该地块 / 查看指定地块；不改变统一位置） -->
+    <view wx:if="{{plotOptions.length > 1}}" class="plot-bar">
+      <picker class="plot-bar__picker" range="{{plotOptions}}" range-key="name" value="{{plotIndex}}" bindchange="onPlotChange">
+        <view class="plot-bar__row">
+          <text class="plot-bar__label">地块</text>
+          <text class="plot-bar__name ellipsis">{{hasPlot ? plotName : '未选择地块'}}</text>
+          <view class="arrow"></view>
+        </view>
+      </picker>
+      <text wx:if="{{hasPlot}}" class="plot-bar__edit" bindtap="onGoEditPlot">编辑</text>
+    </view>
+    <view wx:elif="{{hasPlot}}" class="plot-bar">
+      <view class="plot-bar__row plot-bar__row--static">
+        <text class="plot-bar__label">地块</text>
+        <text class="plot-bar__name ellipsis">{{plotName}}</text>
+      </view>
+      <text class="plot-bar__edit" bindtap="onGoEditPlot">编辑</text>
+    </view>
+
+    <!-- 查询位置卡：标题 + 来源徽标 / 地址 / 坐标 / 按钮行（可换行，适配大字号） -->
+    <view class="center">
+      <view class="center__head">
+        <text class="center__title">当前查询位置</text>
+        <text class="center__badge center__badge--{{centerSource}} {{centerIsReference ? 'center__badge--ref' : ''}}">{{centerLabel}}</text>
+      </view>
+      <view wx:if="{{centerAddress}}" class="center__addr">{{centerAddress}}</view>
+      <view wx:if="{{centerCoordText}}" class="center__coord num">经纬度 {{centerCoordText}}</view>
+      <view wx:if="{{centerHint}}" class="center__hint {{centerIsReference || centerSource === 'none' ? 'center__hint--warn' : ''}}">{{centerHint}}</view>
+
+      <view class="center__actions">
+        <view class="center__btn center__btn--primary {{myLocating ? 'center__btn--busy' : ''}}" bindtap="onUseMyLocation">{{myLocating ? '定位中…' : '重新定位'}}</view>
+        <view class="center__btn" bindtap="onChangeLocation">更换位置</view>
+        <view wx:if="{{centerCanSetPlot}}" class="center__btn" bindtap="onSetPlotLocation">设为地块位置</view>
+      </view>
+
+      <view wx:if="{{hasPlot && hasLocation && centerSource !== 'plot'}}" class="center__plot-link" bindtap="onUsePlotCenter">
+        用当前地块位置查询（{{plotName}}）
+      </view>
+    </view>
+
+    <view wx:if="{{centerSource !== 'none'}}" class="radius">
+      <text class="radius__label">搜索半径</text>
+      <view class="chips">
+        <view
+          class="chip {{radiusIndex === index ? 'chip--active' : ''}}"
+          wx:for="{{radiusOptions}}"
+          wx:key="value"
+          data-index="{{index}}"
+          bindtap="onTapRadius"
+        >{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据来源（仅真实高德数据） -->
+  <view wx:if="{{source === 'amap' && pois.length}}" class="source">
+    <view class="source__dot"></view>
+    <text class="source__text">数据来源：{{sourceLabel}}</text>
+  </view>
+
+  <!-- 首次加载 -->
+  <view wx:if="{{loading && !loaded}}" class="card skeleton">
+    <view class="loading-line skeleton__line" style="width: 46%"></view>
+    <view class="loading-line skeleton__line" style="width: 88%"></view>
+    <view class="loading-line skeleton__line" style="width: 64%"></view>
+  </view>
+
+  <!-- 加载失败 / 未连接：显示原因 + 重试 + 更换位置 + 去设置（绝不伪造数据） -->
+  <view wx:elif="{{error}}" class="card error">
+    <view class="error__title">暂时无法获取附近收购点</view>
+    <view class="error__text">{{error}}</view>
+    <view class="error__actions">
+      <view class="btn-primary error__btn" bindtap="onRetry">重试</view>
+      <view class="btn-mini error__mini" bindtap="onChangeLocation">更换位置</view>
+      <view class="btn-mini error__mini" bindtap="onGoSettings">去设置</view>
+    </view>
+    <view class="error__hint">收购点来自高德地图；未连接时不会显示模拟数据。</view>
+  </view>
+
+  <!-- 收购点列表 -->
+  <block wx:elif="{{pois.length}}">
+    <view class="list-head">
+      <text class="section-title">附近收购点</text>
+      <text class="tiny">{{pois.length}} 个 · 由近到远</text>
+    </view>
+    <view class="card poi" wx:for="{{pois}}" wx:key="id">
+      <view class="poi__top">
+        <text class="poi__name">{{item.name}}</text>
+        <text class="poi__dist num">{{item.distanceText}}</text>
+      </view>
+      <view class="poi__tags">
+        <text class="pill pill--line poi__tag">{{item.tag}}</text>
+        <text class="poi__quote">{{item.quoteText}}</text>
+      </view>
+      <view wx:if="{{item.address}}" class="poi__addr">{{item.address}}</view>
+      <view class="poi__actions">
+        <view wx:if="{{item.hasTel}}" class="btn-mini poi__call" data-index="{{index}}" bindtap="onCall">{{item.tel}}</view>
+        <view class="btn-mini btn-mini--solid poi__nav" data-index="{{index}}" bindtap="onNavigate">地图导航</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空态：未选择位置 / 高德返回 0 条 -->
+  <view wx:elif="{{loaded}}" class="card empty-card">
+    <empty-state
+      icon="{{emptyType === 'no-result' ? '🍎' : '📌'}}"
+      title="{{emptyTitle}}"
+      desc="{{emptyDesc}}"
+      action-text="{{emptyAction}}"
+      bindaction="onEmptyAction"
+    />
+  </view>
+
+  <view class="foot-note">收购点来自高德地图（经本机后端）；未连接或 Key 不可用时不会显示模拟数据。</view>
+  <view class="safe-bottom"></view>
+</view>

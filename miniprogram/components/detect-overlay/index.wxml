@@ -1,0 +1,12 @@
+<view class="ov" style="padding-top:{{ratioPct}}%">
+  <image class="ov__img" src="{{image}}" mode="aspectFill" bindtap="onPreview"></image>
+  <view
+    wx:for="{{boxes}}"
+    wx:key="key"
+    class="ov__box"
+    style="left:{{item.left}}%;top:{{item.top}}%;width:{{item.width}}%;height:{{item.height}}%;border-color:{{item.color}}"
+    catchtap="onPreview"
+  >
+    <text wx:if="{{item.showTag}}" class="ov__tag" style="background:{{item.color}}">{{item.text}}</text>
+  </view>
+</view>

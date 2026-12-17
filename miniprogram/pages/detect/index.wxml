@@ -1,0 +1,178 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--tab">
+  <!-- 顶部说明 + 引擎状态 -->
+  <view class="card hero">
+    <view class="hero__top">
+      <view class="hero__title">拍一张 · 识熟度</view>
+      <view class="hero__badge">离线优先</view>
+    </view>
+    <view class="hero__desc">识别照片中的每颗苹果，分成未熟 / 适熟 / 过熟三档，再结合天气与行情给出采摘销售建议。</view>
+    <view class="engine engine--{{engine.mode}}">
+      <view class="engine__pill">{{engine.label}}</view>
+      <view class="flex-1 engine__text">
+        <view class="engine__detail">{{engine.detail}}</view>
+      </view>
+      <view class="engine__refresh" catchtap="onRefreshEngine">{{engine.loading ? '检测中…' : '刷新'}}</view>
+    </view>
+    <view wx:if="{{engine.mode === 'demo'}}" class="hero__tip">
+      当前未连接电脑端识别服务：示例照片可体验；真实识别请先启动 server\start.cmd，并检查「我的 → 服务器设置」中的地址。
+    </view>
+  </view>
+
+  <!-- 主操作按钮 -->
+  <view class="section actions">
+    <view class="btn-primary btn-primary--block actions__main" bindtap="onCamera">
+      <text class="actions__icon">📷</text>
+      <text>拍照识别</text>
+    </view>
+    <view class="actions__sub">
+      <view class="btn-ghost flex-1" bindtap="onAlbum">从相册选择</view>
+    </view>
+  </view>
+
+  <!-- 地块选择 -->
+  <view class="card section plot">
+    <view class="row-between">
+      <view class="plot__left">
+        <view class="plot__label">识别地块</view>
+        <view class="plot__hint">{{hasPlot ? '记录会按地块归档，便于对比成熟度变化' : '暂无可选地块，直接识别也可以'}}</view>
+      </view>
+      <picker wx:if="{{plots.length}}" range="{{plotNames}}" value="{{plotIndex}}" bindchange="onPlotChange">
+        <view class="plot__picker">
+          <text class="ellipsis plot__picker-name">{{plotName}}</text>
+          <text class="plot__arrow">▾</text>
+        </view>
+      </picker>
+      <view wx:else class="plot__create" bindtap="onCreatePlot">去创建 ›</view>
+    </view>
+    <view wx:if="{{hasPlot && plotAddress}}" class="plot__addr">{{plotAddress}}</view>
+    <view wx:if="{{hasPlot}}" class="sampling">
+      <view class="sampling__label">抽样区域（选填）</view>
+      <view class="sampling__chips">
+        <view
+          wx:for="{{samplingAreas}}"
+          wx:key="*this"
+          class="sampling__chip {{samplingArea === item ? 'is-on' : ''}}"
+          data-value="{{item}}"
+          bindtap="onSamplingTap"
+        >{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 示例照片 -->
+  <view class="section">
+    <view class="samples__head">
+      <view class="section-title">示例照片体验</view>
+      <view class="pill pill--line">演示数据</view>
+    </view>
+    <view class="samples__desc">示例照片固定使用离线演示数据（不上传、不走模型）；要测试你训练的 YOLO11n 模型，请用上方「拍照识别 / 从相册选择」上传近景苹果照片。</view>
+    <scroll-view class="scroll-x samples" scroll-x="true">
+      <view class="samples__inner">
+        <view
+          wx:for="{{samples}}"
+          wx:key="key"
+          class="sample"
+          data-key="{{item.key}}"
+          bindtap="onSampleTap"
+        >
+          <image class="sample__img" src="{{item.image}}" mode="aspectFill" lazy-load="true"></image>
+          <view class="sample__tag">演示</view>
+          <view class="sample__body">
+            <view class="sample__title">{{item.title}}</view>
+            <view class="sample__meta">适熟 {{item.matureText}} · {{item.total}} 果</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 待识别预览 -->
+  <view wx:if="{{selected}}" class="card section preview">
+    <view class="row-between preview__head">
+      <view class="preview__title">待识别照片</view>
+      <view class="preview__source">
+        {{selected.sourceLabel}}
+        <text wx:if="{{selected.tag}}" class="preview__tag">{{selected.tag}}</text>
+      </view>
+    </view>
+    <image class="preview__img" src="{{selected.path}}" mode="aspectFill" bindtap="onPreviewSelected"></image>
+    <view wx:if="{{!recognizing}}" class="preview__actions">
+      <view class="btn-primary flex-1" bindtap="onStartRecognize">开始识别</view>
+      <view class="btn-ghost preview__reset" bindtap="onResetSelected">重选</view>
+    </view>
+    <view wx:else class="preview__hint">识别中，请稍候…</view>
+  </view>
+
+  <!-- 识别进度 -->
+  <view wx:if="{{recognizing}}" class="card section progress">
+    <view class="progress__title">正在识别</view>
+    <view class="progress__steps">
+      <view
+        wx:for="{{steps}}"
+        wx:key="title"
+        class="step {{index < stepIndex ? 'step--done' : ''}} {{index === stepIndex ? 'step--active' : ''}}"
+      >
+        <view class="step__dot">{{index < stepIndex ? '✓' : index + 1}}</view>
+        <view class="step__title">{{item.title}}</view>
+      </view>
+    </view>
+    <view class="progress__bar">
+      <view class="progress__bar-inner" style="width:{{(stepIndex + 1) * 25}}%"></view>
+    </view>
+    <view class="progress__hint">{{steps[stepIndex].hint}}</view>
+  </view>
+
+  <!-- 失败态 -->
+  <view wx:if="{{error}}" class="card section error">
+    <view class="error__icon">⚠️</view>
+    <view class="error__title">{{error.title}}</view>
+    <view class="error__message">{{error.message}}</view>
+    <view wx:if="{{error.detail}}" class="error__detail">{{error.detail}}</view>
+    <view class="error__actions">
+      <view class="btn-primary flex-1" bindtap="onRetry">重试</view>
+      <view wx:if="{{error.showDemo}}" class="btn-ghost error__demo" bindtap="onUseSample">用示例照片</view>
+    </view>
+  </view>
+
+  <!-- 最近识别 -->
+  <view class="section">
+    <section-head
+      title="最近识别"
+      desc="保存后的记录会出现在这里"
+      action-text="全部记录"
+      bindaction="onAllRecords"
+    ></section-head>
+    <view wx:if="{{recent.length}}" class="card recent">
+      <view
+        wx:for="{{recent}}"
+        wx:key="id"
+        class="recent__item"
+        data-id="{{item.id}}"
+        bindtap="onRecentTap"
+      >
+        <image class="recent__img" src="{{item.image}}" mode="aspectFill"></image>
+        <view class="flex-1 recent__main">
+          <view class="row-between">
+            <view class="recent__plot ellipsis">{{item.plotName}}</view>
+            <view class="recent__mature">适熟 {{item.matureText}}</view>
+          </view>
+          <view class="recent__meta">{{item.createdAt}} · {{item.total}} 果 · {{item.engineLabel}}</view>
+          <grade-bar counts="{{item.counts}}" total="{{item.total}}" show-legend="{{false}}"></grade-bar>
+        </view>
+      </view>
+    </view>
+    <view wx:elif="{{!recentLoading}}" class="card recent recent--empty">
+      <view class="recent__empty-icon">🍎</view>
+      <view class="recent__empty-title">还没有识别记录</view>
+      <view class="recent__empty-desc">拍一张照片，识别结果保存后会出现在这里。</view>
+    </view>
+    <view wx:else class="card recent recent--empty">
+      <view class="loading-line"></view>
+    </view>
+  </view>
+
+  <view class="foot">
+    照片默认只在本机处理，识别记录存于本机；示例数据来自验证集标注，仅用于功能演示。
+  </view>
+</view>

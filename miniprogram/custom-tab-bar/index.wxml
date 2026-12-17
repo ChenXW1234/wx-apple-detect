@@ -1,0 +1,20 @@
+<view class="tabbar">
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="tabbar__item {{selected === index ? 'is-active' : ''}}"
+    data-index="{{index}}"
+    bindtap="onTap"
+  >
+    <block wx:if="{{item.center}}">
+      <view class="tabbar__center">
+        <image class="tabbar__center-icon" src="{{selected === index ? item.activeIcon : item.icon}}" mode="aspectFit" />
+      </view>
+      <text class="tabbar__text tabbar__text--center">{{item.text}}</text>
+    </block>
+    <block wx:else>
+      <image class="tabbar__icon" src="{{selected === index ? item.activeIcon : item.icon}}" mode="aspectFit" />
+      <text class="tabbar__text">{{item.text}}</text>
+    </block>
+  </view>
+</view>

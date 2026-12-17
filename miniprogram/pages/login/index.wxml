@@ -1,0 +1,224 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<!-- pages/login/index.wxml — 登录 / 注册（用户名密码 · 微信一键登录 · 游客体验 · 已登录绑定凭据） -->
+<view class="page page--plain login">
+  <!-- 品牌头 -->
+  <view class="login-hero">
+    <image class="login-hero__logo" src="/images/logo.png" mode="aspectFill"></image>
+    <view class="login-hero__brand">果识</view>
+    <view class="login-hero__slogan">一拍识熟 · 知天卖果</view>
+    <view class="login-hero__desc">登录后自动建立你的个人数据库，地块、识别记录与设置换手机也能恢复。</view>
+  </view>
+
+  <!-- 服务器连接诊断（登录/注册/绑定前先确认后端可达） -->
+  <view class="card server-card">
+    <view class="server-card__head">
+      <view class="server-card__title">服务器连接</view>
+      <view class="server-state server-state--{{server.state}}">
+        <view class="server-state__dot"></view>
+        <text>{{server.stateText}}</text>
+      </view>
+    </view>
+    <view class="server-card__addr">当前地址：{{server.baseUrl}}</view>
+    <view class="server-card__detail">{{server.detail}}</view>
+    <view class="server-card__tips" wx:if="{{server.state !== 'online' && server.state !== 'checking' && server.tips.length}}">
+      <view class="server-card__tip" wx:for="{{server.tips}}" wx:key="*this">· {{item}}</view>
+    </view>
+    <view class="server-card__actions">
+      <view class="btn-mini server-btn" bindtap="onCheckServer" hover-class="server-btn--hover">{{server.checking ? '检测中…' : '重试'}}</view>
+      <view class="btn-mini server-btn" bindtap="onSetServer" hover-class="server-btn--hover">设置服务器地址</view>
+      <view class="btn-mini server-btn" wx:if="{{server.canReset}}" bindtap="onResetServer" hover-class="server-btn--hover">恢复默认</view>
+    </view>
+  </view>
+
+  <!-- 已登录：当前账号 + 设置用户名密码 + 切换账号 -->
+  <view class="login-panel" wx:if="{{loggedIn}}">
+    <view class="card account-panel">
+      <view class="account-panel__head">
+        <image class="account-panel__avatar" src="{{account.avatar}}" mode="aspectFill"></image>
+        <view class="account-panel__info">
+          <view class="account-panel__name">{{account.nickname}}</view>
+          <view class="account-panel__meta">
+            <text class="account-panel__user">{{hasUsername ? '用户名：' + usernameText : '未设置用户名'}}</text>
+            <text class="pill pill--green">{{modeText}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="account-panel__hint" wx:if="{{!hasUsername}}">当前账号（{{modeText}}）还没有用户名。设置用户名与密码后，换设备也能用它们登录，地块与记录会保留。</view>
+      <view class="account-panel__hint" wx:else>当前账号已绑定用户名，可用「用户名 + 密码」在登录页登录，也可继续使用{{modeText}}。</view>
+    </view>
+
+    <view class="card form-card">
+      <view class="form-card__title">{{hasUsername ? '修改用户名与密码' : '为当前账号设置用户名与密码'}}</view>
+      <view class="form-card__desc">保留当前账号与全部数据；用户名 3~20 位字母、数字或下划线，密码 6~32 位。</view>
+      <view class="field">
+        <view class="field__label">用户名</view>
+        <input
+          class="field__input"
+          value="{{bindForm.username}}"
+          maxlength="20"
+          placeholder="3~20 位字母、数字或下划线"
+          placeholder-class="field__ph"
+          data-field="bindForm.username"
+          bindinput="onFieldInput"
+        />
+      </view>
+      <view class="field">
+        <view class="field__label">密码</view>
+        <input
+          class="field__input"
+          value="{{bindForm.password}}"
+          password
+          maxlength="32"
+          placeholder="6~32 位密码"
+          placeholder-class="field__ph"
+          confirm-type="done"
+          data-field="bindForm.password"
+          bindinput="onFieldInput"
+          bindconfirm="onBindSubmit"
+        />
+      </view>
+      <view class="form-error" wx:if="{{errorMsg}}">
+        <view class="form-error__text">{{errorMsg}}</view>
+        <view class="form-error__actions" wx:if="{{errorIsNetwork}}">
+          <text class="form-error__link" bindtap="onSetServer">设置服务器地址</text>
+          <text class="form-error__link" bindtap="onCheckServer">重新检测</text>
+        </view>
+      </view>
+      <view class="btn-primary login-btn {{loading ? 'login-btn--busy' : ''}}" bindtap="onBindSubmit">{{loading ? loadingText : '保存用户名与密码'}}</view>
+      <view class="login-links">
+        <text class="login-link" bindtap="onSwitchAccount">切换账号</text>
+        <text class="login-link" bindtap="onGoHome">返回首页</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未登录：登录 / 注册 -->
+  <view class="login-panel" wx:else>
+    <view class="card form-card">
+      <view class="tabs">
+        <view class="tabs__item {{tab === 'login' ? 'tabs__item--active' : ''}}" data-tab="login" bindtap="onTabTap">登录</view>
+        <view class="tabs__item {{tab === 'register' ? 'tabs__item--active' : ''}}" data-tab="register" bindtap="onTabTap">注册</view>
+      </view>
+
+      <!-- 登录 -->
+      <block wx:if="{{tab === 'login'}}">
+        <view class="field">
+          <view class="field__label">用户名</view>
+          <input
+            class="field__input"
+            value="{{loginForm.username}}"
+            maxlength="20"
+            placeholder="请输入用户名"
+            placeholder-class="field__ph"
+            confirm-type="next"
+            data-field="loginForm.username"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <view class="field__label">密码</view>
+          <input
+            class="field__input"
+            value="{{loginForm.password}}"
+            password
+            maxlength="32"
+            placeholder="请输入密码"
+            placeholder-class="field__ph"
+            confirm-type="done"
+            data-field="loginForm.password"
+            bindinput="onFieldInput"
+            bindconfirm="onSubmit"
+          />
+        </view>
+        <view class="form-error" wx:if="{{errorMsg}}">
+          <view class="form-error__text">{{errorMsg}}</view>
+          <view class="form-error__actions" wx:if="{{errorIsNetwork}}">
+            <text class="form-error__link" bindtap="onSetServer">设置服务器地址</text>
+            <text class="form-error__link" bindtap="onCheckServer">重新检测</text>
+          </view>
+        </view>
+        <view class="btn-primary login-btn {{loading ? 'login-btn--busy' : ''}}" bindtap="onSubmit">{{loading ? loadingText : '登录'}}</view>
+        <view class="form-tip">还没有账号？<text class="form-tip__link" data-tab="register" bindtap="onTabTap">立即注册</text></view>
+      </block>
+
+      <!-- 注册 -->
+      <block wx:else>
+        <view class="field">
+          <view class="field__label">用户名</view>
+          <input
+            class="field__input"
+            value="{{registerForm.username}}"
+            maxlength="20"
+            placeholder="3~20 位字母、数字或下划线"
+            placeholder-class="field__ph"
+            data-field="registerForm.username"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <view class="field__label">密码</view>
+          <input
+            class="field__input"
+            value="{{registerForm.password}}"
+            password
+            maxlength="32"
+            placeholder="6~32 位密码"
+            placeholder-class="field__ph"
+            data-field="registerForm.password"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field">
+          <view class="field__label">确认密码</view>
+          <input
+            class="field__input"
+            value="{{registerForm.confirmPassword}}"
+            password
+            maxlength="32"
+            placeholder="请再次输入密码"
+            placeholder-class="field__ph"
+            confirm-type="done"
+            data-field="registerForm.confirmPassword"
+            bindinput="onFieldInput"
+            bindconfirm="onSubmit"
+          />
+        </view>
+        <view class="field">
+          <view class="field__label">昵称（可选）</view>
+          <view class="field__row">
+            <input
+              class="field__input field__input--flex"
+              type="nickname"
+              value="{{registerForm.nickname}}"
+              maxlength="12"
+              placeholder="默认「果农」，最多 12 个字"
+              placeholder-class="field__ph"
+              data-field="registerForm.nickname"
+              bindinput="onFieldInput"
+            />
+            <text class="field__count">{{nicknameCount}}/12</text>
+          </view>
+        </view>
+        <view class="form-error" wx:if="{{errorMsg}}">
+          <view class="form-error__text">{{errorMsg}}</view>
+          <view class="form-error__actions" wx:if="{{errorIsNetwork}}">
+            <text class="form-error__link" bindtap="onSetServer">设置服务器地址</text>
+            <text class="form-error__link" bindtap="onCheckServer">重新检测</text>
+          </view>
+        </view>
+        <view class="btn-primary login-btn {{loading ? 'login-btn--busy' : ''}}" bindtap="onSubmit">{{loading ? loadingText : '注册并登录'}}</view>
+        <view class="form-tip">已有账号？<text class="form-tip__link" data-tab="login" bindtap="onTabTap">去登录</text></view>
+      </block>
+    </view>
+
+    <!-- 辅助入口 -->
+    <view class="card alt-card">
+      <view class="alt-card__title">其他方式</view>
+      <view class="btn-ghost alt-btn {{wechatLoading ? 'alt-btn--busy' : ''}}" bindtap="onWechatLogin">{{wechatLoading ? '登录中…' : '微信一键登录'}}</view>
+      <view class="btn-ghost alt-btn alt-btn--guest {{guestLoading ? 'alt-btn--busy' : ''}}" bindtap="onGuest">{{guestLoading ? '进入中…' : '游客体验'}}</view>
+      <view class="alt-card__tip">微信一键登录会自动创建或恢复你的账号；游客数据仅保存在本机、不会同步，之后可在「我的」或本页再登录升级为正式账号。</view>
+    </view>
+  </view>
+
+  <view class="login-foot">果识 v{{version}} · 示例数据仅供演示，实际决策请结合果园实测</view>
+</view>

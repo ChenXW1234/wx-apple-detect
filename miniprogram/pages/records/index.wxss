@@ -1,0 +1,316 @@
+/* pages/records/index.wxss — 识别记录列表 */
+.page {
+  padding-top: 20rpx;
+}
+
+/* 统计卡 */
+.stats {
+  background: linear-gradient(135deg, #2f7a45 0%, #1f5a33 100%);
+  color: #ffffff;
+}
+.stats__grid {
+  display: flex;
+  align-items: stretch;
+}
+.stats__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 0;
+  position: relative;
+}
+.stats__item--line::before,
+.stats__item--line::after {
+  content: '';
+  position: absolute;
+  top: 16rpx;
+  bottom: 16rpx;
+  width: 1rpx;
+  background: rgba(255, 255, 255, 0.22);
+}
+.stats__item--line::before {
+  left: 0;
+}
+.stats__item--line::after {
+  right: 0;
+}
+.stats__num {
+  font-size: calc(52rpx * var(--fs, 1));
+  line-height: 1.1;
+}
+.stats__num--accent {
+  color: #ffd9c9;
+}
+.stats__label {
+  margin-top: 8rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: rgba(255, 255, 255, 0.78);
+}
+.stats__foot {
+  margin-top: 22rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stats__foot-text {
+  font-size: calc(23rpx * var(--fs, 1));
+  color: rgba(255, 255, 255, 0.82);
+}
+.stats__foot-link {
+  font-size: calc(24rpx * var(--fs, 1));
+  color: #ffffff;
+  font-weight: 500;
+  padding: 6rpx 0 6rpx 16rpx;
+}
+
+/* 地块筛选 chips */
+.chips-scroll {
+  margin-top: 28rpx;
+  width: 100%;
+  white-space: nowrap;
+}
+.chips {
+  display: inline-flex;
+  gap: 16rpx;
+  padding: 2rpx 2rpx 10rpx;
+}
+.chip {
+  height: 60rpx;
+  padding: 0 24rpx;
+  border-radius: 30rpx;
+  background: #ffffff;
+  border: 1rpx solid var(--color-line);
+  color: var(--color-text-2);
+  font-size: calc(24rpx * var(--fs, 1));
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  box-shadow: 0 4rpx 12rpx rgba(31, 42, 32, 0.04);
+}
+.chip--active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 8rpx 18rpx rgba(47, 122, 69, 0.24);
+}
+.chip__count {
+  font-size: calc(20rpx * var(--fs, 1));
+  padding: 0 8rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  background: rgba(31, 42, 32, 0.06);
+  color: var(--color-text-3);
+}
+.chip--active .chip__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+/* 分组 */
+.group {
+  margin-top: 12rpx;
+}
+.group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 22rpx 6rpx 14rpx;
+}
+.group__label {
+  font-size: calc(28rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+.group__count {
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+
+/* 记录卡 */
+.record {
+  display: flex;
+  align-items: stretch;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+}
+.card--hover {
+  background: #fbfaf5;
+}
+.record__thumb {
+  width: 168rpx;
+  height: 168rpx;
+  border-radius: 22rpx;
+  flex-shrink: 0;
+  background: #efebdf;
+}
+.record__thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(56rpx * var(--fs, 1));
+}
+.record__main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 22rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.record__plot {
+  font-size: calc(30rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+  flex: 1;
+  min-width: 0;
+  padding-right: 12rpx;
+}
+.record__time {
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  flex-shrink: 0;
+}
+.record__meta {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin: 10rpx 0 14rpx;
+}
+.record__variety {
+  height: 38rpx;
+  border-radius: 19rpx;
+  padding: 0 16rpx;
+  font-size: calc(20rpx * var(--fs, 1));
+}
+.record__engine {
+  font-size: calc(21rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.record__foot {
+  margin-top: 14rpx;
+}
+.record__suitable {
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+.record__suitable-num {
+  font-size: calc(34rpx * var(--fs, 1));
+  color: var(--color-accent);
+  margin-left: 4rpx;
+}
+.record__total {
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+
+/* 骨架 / 空态 / 页脚 */
+.skeleton {
+  margin-top: 24rpx;
+}
+.skeleton__line {
+  margin-bottom: 20rpx;
+}
+.skeleton__line:last-child {
+  margin-bottom: 0;
+}
+.empty-card {
+  margin-top: 28rpx;
+}
+.empty-card__link {
+  text-align: center;
+  padding: 6rpx 0 10rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  color: var(--color-primary);
+}
+.foot-note {
+  text-align: center;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  margin-top: 32rpx;
+}
+
+/* 示例记录（演示）只读区 */
+.demo {
+  margin-top: 44rpx;
+  padding-top: 30rpx;
+  border-top: 1rpx dashed var(--color-line);
+}
+.demo__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4rpx;
+}
+.demo__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+.demo__title {
+  font-size: calc(30rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+}
+.demo__title::before {
+  content: '';
+  width: 8rpx;
+  height: 26rpx;
+  border-radius: 8rpx;
+  background: var(--color-gold);
+  margin-right: 12rpx;
+  display: inline-block;
+}
+.demo__badge {
+  height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 20rpx;
+  background: #f8f1df;
+  color: #9a731f;
+  font-size: calc(20rpx * var(--fs, 1));
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.demo__count {
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  flex-shrink: 0;
+}
+.demo__desc {
+  margin: 10rpx 4rpx 20rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+  line-height: 1.6;
+}
+.demo-card {
+  margin-bottom: 20rpx;
+  padding: 20rpx;
+  border: 1rpx dashed #ded7c6;
+  box-shadow: 0 6rpx 18rpx rgba(31, 42, 32, 0.04);
+}
+.demo-tag {
+  height: 38rpx;
+  padding: 0 14rpx;
+  border-radius: 19rpx;
+  background: #f8f1df;
+  color: #9a731f;
+  font-size: calc(20rpx * var(--fs, 1));
+  display: inline-flex;
+  align-items: center;
+}
+.demo__empty {
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}

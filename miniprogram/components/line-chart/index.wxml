@@ -1,0 +1,28 @@
+<view class="lc {{sparse ? 'lc--sparse' : ''}}" style="height:{{height}}px">
+  <view class="lc__main" style="height:{{plotH}}px">
+    <view class="lc__axis">
+      <text class="lc__ytick">{{maxText}}</text>
+      <text class="lc__ytick">{{midText}}</text>
+      <text class="lc__ytick">{{minText}}</text>
+    </view>
+    <view class="lc__body">
+      <view class="lc__grid">
+        <view class="lc__gridline"></view>
+        <view class="lc__gridline"></view>
+        <view class="lc__gridline"></view>
+      </view>
+      <view class="lc__bars">
+        <view wx:for="{{bars}}" wx:key="key" class="lc__bar-wrap">
+          <text wx:if="{{sparse}}" class="lc__val">{{item.valueText}}</text>
+          <view
+            class="lc__bar {{item.type === 'forecast' ? 'lc__bar--forecast' : ''}}"
+            style="height:{{item.h}}%;background:{{item.type === 'forecast' ? forecastColor : item.color}}"
+          ></view>
+        </view>
+      </view>
+      <view wx:if="{{xLabels.length}}" class="lc__x">
+        <text wx:for="{{xLabels}}" wx:key="text" class="lc__xtick lc__xtick--{{item.pos}}">{{item.text}}</text>
+      </view>
+    </view>
+  </view>
+</view>

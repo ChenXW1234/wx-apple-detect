@@ -1,0 +1,40 @@
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.head__title {
+  font-size: calc(32rpx * var(--fs, 1));
+  font-weight: 600;
+  color: #1f2a20;
+  display: flex;
+  align-items: center;
+}
+.head__title::before {
+  content: '';
+  width: 8rpx;
+  height: 28rpx;
+  border-radius: 8rpx;
+  background: #2f7a45;
+  margin-right: 12rpx;
+  display: inline-block;
+}
+.head__desc {
+  font-size: calc(23rpx * var(--fs, 1));
+  color: #6e7a6f;
+  margin-top: 6rpx;
+  margin-left: 20rpx;
+}
+.head__action {
+  font-size: calc(24rpx * var(--fs, 1));
+  color: #2f7a45;
+  display: flex;
+  align-items: center;
+  padding: 6rpx 0 6rpx 16rpx;
+}
+.head__arrow {
+  font-size: calc(32rpx * var(--fs, 1));
+  line-height: 1;
+  margin-left: 4rpx;
+}

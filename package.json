@@ -1,0 +1,11 @@
+{
+  "name": "guoshi-apple-miniapp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "果识 · 苹果成熟度识别与农事决策小程序（微信小程序 + Python 推理服务）",
+  "scripts": {
+    "test:mp": "node tools/tests/run-all.js",
+    "check:wxml": "node tools/check-wxml.js"
+  }
+}

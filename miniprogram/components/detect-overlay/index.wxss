@@ -1,0 +1,35 @@
+.ov {
+  position: relative;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 20rpx;
+  background: #eceae2;
+}
+.ov__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ov__box {
+  position: absolute;
+  border: 3rpx solid #ffffff;
+  border-radius: 6rpx;
+  box-sizing: border-box;
+}
+.ov__tag {
+  position: absolute;
+  left: -1rpx;
+  top: 0;
+  transform: translateY(-102%);
+  font-size: calc(16rpx * var(--fs, 1));
+  line-height: 1.4;
+  color: #ffffff;
+  padding: 1rpx 8rpx;
+  border-radius: 6rpx;
+  white-space: nowrap;
+  font-weight: 600;
+}

@@ -1,0 +1,191 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view wx:if="{{loading}}" class="page page--plain">
+  <view class="card">
+    <view class="loading-line"></view>
+    <view class="loading-line mt-24" style="width:70%"></view>
+  </view>
+</view>
+
+<view wx:elif="{{empty}}" class="page page--plain">
+  <empty-state
+    icon="🍎"
+    title="没有可展示的识别结果"
+    desc="请先拍照识别，结果会在这里展示三档占比与农事建议。"
+    action-text="去识别"
+    bindaction="onGoDetect"
+  ></empty-state>
+</view>
+
+<view wx:else class="page page--plain result">
+  <!-- 顶部信息 -->
+  <view class="result__head">
+    <view class="result__head-left">
+      <view class="result__date">{{dateText}}</view>
+      <view class="result__meta">{{plotName}} · {{sourceText}}</view>
+      <view wx:if="{{result.plotAddress}}" class="result__sub">{{result.plotAddress}}</view>
+      <view wx:if="{{result.samplingArea}}" class="result__sub">抽样区域：{{result.samplingArea}}</view>
+    </view>
+    <view class="result__head-right">
+      <view class="pill {{isDemo ? 'pill--gold' : 'pill--line'}}">{{engineLabel}}</view>
+      <view
+        class="voice-btn {{voicePlaying ? 'voice-btn--playing' : ''}}"
+        hover-class="voice-btn--hover"
+        bindtap="onSpeakVoice"
+      >
+        <text class="voice-btn__icon">🔊</text>
+        <text class="voice-btn__text">{{voicePlaying ? '播报中…' : '语音播报'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 照片 + 三色检测框 -->
+  <view class="card overlay-card">
+    <detect-overlay
+      image="{{result.image}}"
+      image-width="{{result.imageWidth}}"
+      image-height="{{result.imageHeight}}"
+      detections="{{result.detections}}"
+      active="{{true}}"
+      bindpreview="onPreviewImage"
+    ></detect-overlay>
+    <view class="legend">
+      <view class="legend__item"><text class="dot dot--unripe"></text>未熟</view>
+      <view class="legend__item"><text class="dot dot--mature"></text>适熟</view>
+      <view class="legend__item"><text class="dot dot--overripe"></text>过熟</view>
+      <view class="legend__hint">点击照片查看原图</view>
+    </view>
+  </view>
+
+  <!-- 核心数字 -->
+  <view class="card section numbers">
+    <view class="numbers__row">
+      <view class="numbers__item">
+        <view class="numbers__value big-num">{{total}}</view>
+        <view class="numbers__label">总果数</view>
+      </view>
+      <view class="numbers__divider"></view>
+      <view class="numbers__item">
+        <view class="numbers__value big-num">{{yieldKg}}<text class="unit">kg</text></view>
+        <view class="numbers__label">预估产量</view>
+      </view>
+      <view class="numbers__ring">
+        <ring-chart
+          segments="{{ringSegments}}"
+          center-text="{{ringCenter}}"
+          sub-text="适熟占比"
+          size="{{140}}"
+        ></ring-chart>
+      </view>
+    </view>
+    <view class="numbers__note">按平均单果重 {{avgWeightG}}g 粗估，实际产量以称重为准。</view>
+    <grade-bar counts="{{counts}}" total="{{total}}"></grade-bar>
+  </view>
+
+  <!-- 三档说明 -->
+  <view class="section">
+    <view class="section-title">成熟度分布</view>
+    <view class="grade-list">
+      <view wx:for="{{grades}}" wx:key="key" class="card grade">
+        <view class="grade__dot" style="background:{{item.color}}"></view>
+        <view class="flex-1 grade__main">
+          <view class="grade__top">
+            <view class="grade__name">{{item.name}}<text class="grade__hint">{{item.hint}}</text></view>
+            <view class="grade__count">
+              <text class="grade__num">{{item.count}}</text>
+              <text class="grade__unit">颗 · {{item.pct}}</text>
+            </view>
+          </view>
+          <view class="grade__desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 决策建议 -->
+  <view wx:if="{{advice}}" class="section">
+    <view class="section-title">农事决策建议</view>
+    <view class="card advice">
+      <view class="advice__head">
+        <view class="advice__title">{{advice.title}}</view>
+        <view class="pill pill--red">建议 {{adviceDays}}</view>
+      </view>
+      <view class="advice__summary">{{advice.summary}}</view>
+      <view wx:if="{{marketLine}}" class="advice__market">{{marketLine}}</view>
+
+      <view wx:if="{{advice.evidence.length}}" class="advice__block">
+        <view class="advice__label">依据</view>
+        <view wx:for="{{advice.evidence}}" wx:key="*this" class="advice__item">· {{item}}</view>
+      </view>
+
+      <view wx:if="{{advice.risks.length}}" class="advice__block">
+        <view class="advice__label advice__label--risk">风险</view>
+        <view wx:for="{{advice.risks}}" wx:key="*this" class="advice__item advice__item--risk">· {{item}}</view>
+      </view>
+
+      <view wx:if="{{advice.actions.length}}" class="advice__block">
+        <view class="advice__label">行动</view>
+        <view wx:for="{{advice.actions}}" wx:key="text" class="advice__action">
+          <view class="advice__index">{{index + 1}}</view>
+          <view class="flex-1">
+            <view class="advice__action-text">{{item.text}}</view>
+            <view class="advice__deadline">截止 {{item.deadline}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="advice__foot">置信度 {{adviceConfidence}} · 依据本地决策引擎（成熟度阈值 + 天气/行情修正）</view>
+    </view>
+  </view>
+
+  <!-- 未来 3 天天气 -->
+  <view class="section">
+    <view class="row-between">
+      <view class="section-title">未来 3 天天气</view>
+      <view class="tiny weather__source">{{weatherSource}}</view>
+    </view>
+    <view class="card weather">
+      <view wx:if="{{weatherDays.length}}" class="weather__days">
+        <view
+          wx:for="{{weatherDays}}"
+          wx:key="date"
+          class="weather__day {{item.tone === 'frost' ? 'weather__day--frost' : item.tone === 'rain' ? 'weather__day--rain' : item.tone === 'wind' ? 'weather__day--wind' : ''}}"
+        >
+          <view class="weather__label">{{item.dayLabel}}</view>
+          <view class="weather__glyph">{{item.glyph}}</view>
+          <view class="weather__text">{{item.text}}</view>
+          <view class="weather__temp">{{item.tempText}}</view>
+          <view class="weather__rain">{{item.rainText}}</view>
+        </view>
+      </view>
+      <view wx:else class="weather__placeholder">天气数据加载中…</view>
+      <view class="weather__impact">{{weatherImpact}}</view>
+    </view>
+  </view>
+
+  <!-- 页脚 -->
+  <view class="result__foot">
+    <view>引擎：{{engineLabel}} · 耗时 {{elapsedText}}</view>
+    <view wx:if="{{engineFallbackReason}}" class="result__fallback">{{engineFallbackReason}}</view>
+    <view>模型：{{modelNote}}</view>
+    <view>{{disclaimer}}</view>
+  </view>
+
+  <!-- 吸底操作 -->
+  <view class="bottombar">
+    <view class="btn-primary bottombar__main {{saved ? 'bottombar__main--done' : ''}}" bindtap="onSave">
+      {{saved ? '已保存' : saving ? '保存中…' : '保存记录'}}
+    </view>
+    <view class="bottombar__item" bindtap="onAskAgent">
+      <text class="bottombar__icon">💬</text>
+      <text>问 Appily</text>
+    </view>
+    <view class="bottombar__item" bindtap="onPoster">
+      <text class="bottombar__icon">🖼️</text>
+      <text>分享海报</text>
+    </view>
+    <view class="bottombar__item" bindtap="onRedetect">
+      <text class="bottombar__icon">📷</text>
+      <text>重新识别</text>
+    </view>
+  </view>
+</view>

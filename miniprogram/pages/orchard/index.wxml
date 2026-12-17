@@ -1,0 +1,129 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<view class="page page--plain">
+  <!-- 首次加载骨架 -->
+  <block wx:if="{{loading && !loaded}}">
+    <view class="card skeleton">
+      <view class="loading-line skeleton__line" style="width: 42%"></view>
+      <view class="loading-line skeleton__line" style="width: 86%"></view>
+      <view class="loading-line skeleton__line" style="width: 64%"></view>
+    </view>
+    <view class="card skeleton">
+      <view class="loading-line skeleton__line" style="width: 50%"></view>
+      <view class="loading-line skeleton__line" style="width: 90%"></view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <block wx:if="{{hasPlots}}">
+      <!-- 汇总卡 -->
+      <view class="card summary">
+        <view class="summary__head">
+          <view class="summary__head-main">
+            <view class="summary__title">果园概况</view>
+            <view class="summary__sub">{{summary.plotCount}} 块地块 · 最近记录 {{summary.latestRecordAt}}</view>
+          </view>
+          <view class="summary__link" catchtap="onGoRecords">全部记录 ›</view>
+        </view>
+        <view class="summary__grid">
+          <view class="summary__cell">
+            <view class="summary__num num">{{summary.areaText}}<text class="summary__unit">亩</text></view>
+            <view class="summary__label">总面积</view>
+          </view>
+          <view class="summary__cell">
+            <view class="summary__num num">{{summary.treeCount}}<text class="summary__unit">株</text></view>
+            <view class="summary__label">总树数</view>
+          </view>
+          <view class="summary__cell">
+            <view class="summary__num num summary__num--accent">{{summary.avgSuitableText}}</view>
+            <view class="summary__label">平均适熟</view>
+          </view>
+          <view class="summary__cell">
+            <view class="summary__num num">{{summary.yieldText}}</view>
+            <view class="summary__label">预计产量</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="list-head">
+        <text class="section-title">地块列表</text>
+        <text class="tiny">{{plots.length}} 块 · 最近更新在前</text>
+      </view>
+
+      <view
+        class="card plot"
+        wx:for="{{plots}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onOpenPlot"
+        hover-class="card--hover"
+      >
+        <view class="plot__head">
+          <view class="plot__title">
+            <view class="plot__name ellipsis">{{item.name}}</view>
+            <view class="plot__meta ellipsis">{{item.metaText}}</view>
+            <view wx:if="{{item.addressText}}" class="plot__addr ellipsis">位置：{{item.addressText}}</view>
+            <view wx:if="{{item.note}}" class="plot__note ellipsis">{{item.note}}</view>
+          </view>
+          <view class="plot__ring">
+            <ring-chart
+              wx:if="{{item.hasRecord}}"
+              size="{{118}}"
+              segments="{{item.segments}}"
+              center-text="{{item.ringText}}"
+              sub-text="适熟"
+            />
+            <view wx:else class="plot__ring-empty">
+              <text class="plot__ring-dash num">--</text>
+              <text class="plot__ring-label">待检测</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="plot__stats">
+          <view class="plot__stat">
+            <text class="plot__stat-num num">{{item.recordCount}}</text>
+            <text class="plot__stat-label">识别次数</text>
+          </view>
+          <view class="plot__stat">
+            <text class="plot__stat-num num">{{item.activityCount}}</text>
+            <text class="plot__stat-label">农事记录</text>
+          </view>
+          <view class="plot__stat plot__stat--wide">
+            <text class="plot__stat-num num plot__stat-num--sm">{{item.yieldText}}</text>
+            <text class="plot__stat-label">预计产量</text>
+          </view>
+        </view>
+
+        <view class="plot__foot">
+          <text class="plot__latest">{{item.latestText}}</text>
+          <view class="plot__actions">
+            <view class="btn-mini" data-id="{{item.id}}" catchtap="onOpenPlot">详情</view>
+            <view class="btn-mini btn-mini--solid plot__detect" catchtap="onDetect">去识别</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空态：新用户还没有地块 -->
+    <block wx:else>
+      <view class="card empty-card">
+        <empty-state
+          icon="🌳"
+          title="还没有地块，去添加第一块果园"
+          desc="添加后，每次识别都会按地块归类，方便对比每块地的成熟度变化；农事记录也能按地块沉淀。"
+          action-text="＋ 添加第一块果园"
+          bindaction="onAddPlot"
+        />
+      </view>
+      <view class="empty-hint">
+        <text class="empty-hint__text">想先看看识别记录长什么样？去「记录」页浏览内置示例记录（只读，不计入你的统计）。</text>
+        <view class="btn-text" bindtap="onGoRecords">去记录页看看 ›</view>
+      </view>
+    </block>
+
+    <view class="foot-note">预计产量按「株数 × 树龄估算单株产量」粗算，仅供参考</view>
+  </block>
+</view>
+
+<!-- 悬浮新增地块 -->
+<view class="fab" bindtap="onAddPlot" hover-class="fab--hover">＋ 新增地块</view>

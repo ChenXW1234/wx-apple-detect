@@ -1,0 +1,296 @@
+<page-meta page-style="{{pageMetaStyle}}"></page-meta>
+<!-- pages/mine/index.wxml — 我的 -->
+<view class="page page--tab mine">
+  <!-- 用户卡：头像 / 昵称（可点编辑）/ 地区 / 登录与同步状态 -->
+  <view class="user-card card--green">
+    <view class="user-card__avatar-wrap" bindtap="onEditNickname" hover-class="user-card__avatar-wrap--hover">
+      <image class="user-card__avatar" src="{{user.avatar}}" mode="aspectFill" binderror="onAvatarError"></image>
+    </view>
+    <view class="user-card__info">
+      <view class="user-card__name-row">
+        <view class="user-card__name" bindtap="onEditNickname" hover-class="user-card__name--hover">{{user.nickname}}</view>
+        <view class="user-card__edit" catchtap="onEditNickname" hover-class="user-card__edit--hover">
+          <text class="user-card__edit-icon">✎</text>
+          <text>编辑</text>
+        </view>
+      </view>
+      <view class="user-card__loc user-card__loc--{{locationSource}}" bindtap="onLocationTap" hover-class="user-card__loc--hover">
+        <text class="user-card__loc-icon">◎</text>
+        <text class="user-card__loc-text">{{locationText}}</text>
+        <text class="user-card__loc-arrow">›</text>
+      </view>
+      <view class="user-card__badges">
+        <view class="account-badge account-badge--{{account.badgeClass}}">
+          <view class="account-badge__dot"></view>
+          <text>{{account.badgeText}}</text>
+        </view>
+        <view class="user-card__badge">{{account.loggedIn ? '本机 + 个人云库' : '数据仅存本机'}}</view>
+      </view>
+    </view>
+    <view class="user-card__apple">🍎</view>
+  </view>
+
+  <!-- 账号与同步 -->
+  <view class="card account-card">
+    <view class="account-card__head">
+      <view class="account-card__title">账号与同步</view>
+      <view class="account-card__desc">数据同步到你的个人数据库，仅本人可见</view>
+    </view>
+    <view
+      class="account-card__user"
+      wx:if="{{account.loggedIn}}"
+      bindtap="onGoBind"
+      hover-class="account-card__user--hover"
+    >
+      <view class="account-card__user-main">
+        <text class="account-card__user-label">用户名</text>
+        <text class="account-card__user-value {{account.hasUsername ? '' : 'account-card__user-value--unset'}}">{{account.usernameText}}</text>
+      </view>
+      <text class="account-card__user-link">{{account.hasUsername ? '修改 ›' : '去设置 ›'}}</text>
+    </view>
+    <view
+      class="account-card__sync account-card__sync--{{account.syncState}}"
+      bindtap="onRetrySync"
+      hover-class="account-card__sync--hover"
+    >
+      <text class="account-card__sync-icon">{{account.syncing ? '↻' : account.offline ? '⚡' : account.loggedIn ? '✓' : '·'}}</text>
+      <text class="account-card__sync-text">{{account.syncText}}</text>
+      <text class="account-card__retry" wx:if="{{account.showRetry}}">点击重试</text>
+    </view>
+    <view class="account-card__hint">{{account.hint}}</view>
+
+    <!-- 服务器连接诊断与地址设置 -->
+    <view class="server-box">
+      <view class="server-box__head">
+        <view class="server-box__title">服务器连接</view>
+        <view class="server-state server-state--{{server.state}}">
+          <view class="server-state__dot"></view>
+          <text class="server-state__text">{{server.stateText}}</text>
+        </view>
+      </view>
+      <view class="server-box__addr">当前地址：{{server.baseUrl}}</view>
+      <view class="server-box__detail">{{server.detail}}</view>
+      <view class="server-box__tips" wx:if="{{server.state !== 'online' && server.state !== 'checking' && server.tips.length}}">
+        <view class="server-box__tip" wx:for="{{server.tips}}" wx:key="*this">· {{item}}</view>
+      </view>
+      <view class="server-box__actions">
+        <view class="btn-mini account-card__btn" bindtap="onCheckServer" hover-class="account-card__btn--hover">{{server.checking ? '检测中…' : '重试'}}</view>
+        <view class="btn-mini account-card__btn" bindtap="onSetServer" hover-class="account-card__btn--hover">设置服务器地址</view>
+        <view class="btn-mini account-card__btn" wx:if="{{server.canReset}}" bindtap="onResetServer" hover-class="account-card__btn--hover">恢复默认</view>
+      </view>
+    </view>
+
+    <view class="account-card__actions">
+      <view
+        wx:if="{{account.showLoginBtn}}"
+        class="btn-mini btn-mini--solid account-card__btn"
+        bindtap="onLoginTap"
+        hover-class="account-card__btn--hover"
+      >登录 / 注册</view>
+      <view
+        wx:if="{{account.showSyncBtn}}"
+        class="btn-mini account-card__btn"
+        bindtap="onSyncTap"
+        hover-class="account-card__btn--hover"
+      >{{account.syncing ? '同步中…' : '立即同步'}}</view>
+      <view
+        wx:if="{{account.loggedIn}}"
+        class="btn-mini account-card__btn account-card__btn--danger"
+        bindtap="onLogoutTap"
+        hover-class="account-card__btn--hover"
+      >退出登录</view>
+    </view>
+  </view>
+
+  <!-- 统计 -->
+  <view class="card stats">
+    <view class="stat" wx:for="{{stats}}" wx:key="key">
+      <view class="stat__value num">{{item.value}}<text class="stat__unit">{{item.unit}}</text></view>
+      <view class="stat__label">{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 订阅提醒 -->
+  <view class="card section-card">
+    <view class="card-head">
+      <view class="card-head__title">订阅提醒</view>
+      <view class="card-head__desc">开启后，符合条件时通过微信服务通知提醒你</view>
+    </view>
+    <view class="sub-item" wx:for="{{subscribeItems}}" wx:key="key">
+      <view class="sub-item__body">
+        <view class="sub-item__name">{{item.name}}</view>
+        <view class="sub-item__desc">{{item.desc}}</view>
+      </view>
+      <switch
+        class="sub-item__switch"
+        checked="{{item.value}}"
+        color="#2F7A45"
+        data-key="{{item.key}}"
+        bindchange="onToggleSubscribe"
+      />
+    </view>
+  </view>
+
+  <!-- 语音播报（适老化） -->
+  <view class="card section-card voice">
+    <view class="card-head">
+      <view class="card-head__title">语音播报</view>
+      <view class="card-head__desc">看不清文字也能听：识别结果、天气和行情可自动播报</view>
+    </view>
+    <view class="sub-item" wx:for="{{voiceItems}}" wx:key="key">
+      <view class="sub-item__body">
+        <view class="sub-item__name">{{item.name}}</view>
+        <view class="sub-item__desc">{{item.desc}}</view>
+      </view>
+      <switch
+        class="sub-item__switch"
+        checked="{{item.value}}"
+        color="#2F7A45"
+        data-key="{{item.key}}"
+        bindchange="onToggleVoice"
+      />
+    </view>
+    <view class="voice-tip" wx:if="{{voiceStatus.checked && !voiceStatus.tts}}">
+      <text class="voice-tip__icon">ⓘ</text>
+      <text class="voice-tip__text">{{voiceStatus.text}}</text>
+    </view>
+    <view class="voice-actions">
+      <view class="btn-mini voice-actions__btn {{voicePlaying ? 'voice-actions__btn--busy' : ''}}" hover-class="voice-hover" bindtap="onVoicePreview">
+        <text class="voice-actions__icon">🔊</text>
+        <text>{{voicePlaying ? '播报中…' : '试听语音'}}</text>
+      </view>
+      <text class="voice-actions__hint" wx:if="{{voiceStatus.checked && voiceStatus.tts}}">{{voiceStatus.text}}</text>
+    </view>
+  </view>
+
+  <!-- 文字大小（适老化） -->
+  <view class="card section-card font-card">
+    <view class="card-head">
+      <view class="card-head__title">文字大小</view>
+      <view class="card-head__desc">放大字号会让页面文字与关键数字整体变大，方便年长农户阅读</view>
+    </view>
+    <view class="font-options">
+      <view
+        class="font-option {{fontScaleKey === item.key ? 'font-option--active' : ''}}"
+        wx:for="{{fontOptions}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onPickFontScale"
+        hover-class="font-option--hover"
+      >
+        <text class="font-option__label">{{item.label}}</text>
+      </view>
+    </view>
+    <view class="font-preview">示例：苹果成熟度 54% · 建议 3 天内采摘</view>
+    <view class="font-tip">当前为「{{fontScaleLabel}}」字号 · 切换后所有页面立即生效</view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="card section-card menu">
+    <view class="menu-row" data-action="poster" bindtap="onAction">
+      <view class="menu-row__icon">图</view>
+      <view class="menu-row__body">
+        <view class="menu-row__title">分享海报</view>
+        <view class="menu-row__desc">把最近一次识别结果生成图片，保存或分享</view>
+      </view>
+      <view class="arrow"></view>
+    </view>
+
+    <view class="menu-row" data-action="sources" bindtap="onAction">
+      <view class="menu-row__icon">源</view>
+      <view class="menu-row__body">
+        <view class="menu-row__title">数据来源与说明</view>
+        <view class="menu-row__desc">模型指标、天气与行情口径、账号与隐私说明</view>
+      </view>
+      <view class="arrow"></view>
+    </view>
+
+    <view class="menu-row" data-action="health" bindtap="onAction">
+      <view class="menu-row__icon">检</view>
+      <view class="menu-row__body">
+        <view class="menu-row__title">推理服务状态</view>
+        <view class="menu-row__desc">{{health.detail}}</view>
+      </view>
+      <view class="health">
+        <view class="health__dot health__dot--{{health.state}}"></view>
+        <text class="health__label">{{health.label}}</text>
+        <text class="health__latency" wx:if="{{health.latencyText}}">{{health.latencyText}}</text>
+      </view>
+    </view>
+
+    <view class="menu-row" data-action="clear" bindtap="onAction">
+      <view class="menu-row__icon">清</view>
+      <view class="menu-row__body">
+        <view class="menu-row__title">清空本机数据</view>
+        <view class="menu-row__desc">清空本机地块、记录与设置；示例记录保留，已登录时同步清空云端</view>
+      </view>
+      <view class="arrow"></view>
+    </view>
+
+    <view class="menu-row" data-action="about" bindtap="onAction">
+      <view class="menu-row__icon">关</view>
+      <view class="menu-row__body">
+        <view class="menu-row__title">关于果识</view>
+        <view class="menu-row__desc">版本 v{{version}} · {{slogan}}</view>
+      </view>
+      <view class="arrow"></view>
+    </view>
+  </view>
+
+  <!-- 页脚说明 -->
+  <view class="about">
+    <view class="about__logo">果识</view>
+    <view class="about__line">果识 · 苹果成熟度识别与农事决策 v{{version}}</view>
+    <view class="about__line">{{slogan}}</view>
+    <view class="about__line about__line--tiny" wx:if="{{backendEnabled}}">推理服务地址：{{apiBaseUrl}}</view>
+    <view class="about__tip">示例数据仅供演示，实际决策请结合果园实测与果商验货</view>
+  </view>
+
+  <!-- 编辑资料弹层（头像 + 昵称；遮罩不覆盖底部 tab 栏；catchtouchmove 阻止页面滚动穿透） -->
+  <view
+    class="nick-mask"
+    wx:if="{{nicknameEditing}}"
+    catchtouchmove="onNicknameMaskMove"
+    bindtap="onCancelNickname"
+  >
+    <view class="nick-sheet" catchtap="noop">
+      <view class="nick-sheet__head">
+        <view class="nick-sheet__title">编辑资料</view>
+        <view class="nick-sheet__desc">头像与昵称仅用于个人展示，不会伪造真实姓名或手机号</view>
+      </view>
+      <view class="profile-avatar">
+        <button
+          class="profile-avatar__btn"
+          open-type="chooseAvatar"
+          bindchooseavatar="onChooseAvatar"
+          hover-class="profile-avatar__btn--hover"
+        >
+          <image class="profile-avatar__img" src="{{profileAvatarPreview}}" mode="aspectFill"></image>
+          <view class="profile-avatar__mask">换头像</view>
+        </button>
+        <view class="profile-avatar__tip">点击头像，或下方按钮从相册/拍照选择图片（登录后会同步到账号）</view>
+        <view class="profile-avatar__album" hover-class="profile-avatar__album--hover" bindtap="onPickAvatarAlbum">📷 从相册选择头像</view>
+      </view>
+      <view class="nick-field">
+        <input
+          class="nick-input"
+          type="nickname"
+          value="{{nicknameDraft}}"
+          maxlength="{{nicknameMax}}"
+          placeholder="请输入昵称，最多 12 个字"
+          placeholder-class="nick-input__ph"
+          confirm-type="done"
+          cursor-spacing="32"
+          bindinput="onNicknameInput"
+          bindblur="onNicknameBlur"
+          bindconfirm="onSaveNickname"
+        />
+        <text class="nick-count">{{nicknameCount}}/{{nicknameMax}}</text>
+      </view>
+      <view class="nick-actions">
+        <view class="btn-ghost nick-actions__btn" bindtap="onCancelNickname" hover-class="nick-btn--hover">取消</view>
+        <view class="btn-primary nick-actions__btn" bindtap="onSaveNickname" hover-class="nick-btn--hover">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

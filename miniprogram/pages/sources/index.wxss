@@ -1,0 +1,405 @@
+/* pages/sources/index.wxss — 数据来源与说明 */
+.sources {
+  padding-top: 24rpx;
+}
+
+/* ---------- 引言 ---------- */
+.hero {
+  padding: 32rpx 30rpx;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #2f7a45 0%, #1f5a33 60%, #1c4a2b 100%);
+  color: #ffffff;
+  box-shadow: 0 12rpx 30rpx rgba(31, 74, 43, 0.2);
+}
+
+.hero__title {
+  font-size: calc(38rpx * var(--fs, 1));
+  font-weight: 700;
+}
+
+.hero__desc {
+  margin-top: 12rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  line-height: 1.62;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.hero .pill {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.hero .pill--line {
+  background: transparent;
+  border: 1rpx solid rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- 数据集三数字 ---------- */
+.dataset {
+  display: flex;
+  padding: 8rpx 0 20rpx;
+  border-bottom: 1rpx solid var(--color-line);
+}
+
+.dataset__item {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+.dataset__item + .dataset__item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8rpx;
+  bottom: 8rpx;
+  width: 1rpx;
+  background: var(--color-line);
+}
+
+.dataset__value {
+  font-size: calc(46rpx * var(--fs, 1));
+  font-weight: 700;
+  color: var(--color-primary-deep);
+  line-height: 1.15;
+}
+
+.dataset__label {
+  margin-top: 6rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+
+.tag-line {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.tag {
+  padding: 4rpx 14rpx;
+  border-radius: 12rpx;
+  font-size: calc(20rpx * var(--fs, 1));
+  color: var(--color-primary-deep);
+  background: var(--color-primary-soft);
+}
+
+.tag-line__text {
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+
+/* ---------- 指标 ---------- */
+.metric-grid {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 22rpx;
+}
+
+.metric {
+  flex: 1;
+  padding: 18rpx 16rpx;
+  border-radius: 20rpx;
+  background: var(--color-bg);
+  border: 1rpx solid var(--color-line);
+}
+
+.metric__label {
+  font-size: calc(21rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+
+.metric__value {
+  margin-top: 6rpx;
+  font-size: calc(40rpx * var(--fs, 1));
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.15;
+}
+
+.metric__desc {
+  margin-top: 6rpx;
+  font-size: calc(19rpx * var(--fs, 1));
+  line-height: 1.4;
+  color: var(--color-text-3);
+}
+
+/* ---------- 两阶段流程 ---------- */
+.pipeline {
+  margin-top: 24rpx;
+  padding-top: 8rpx;
+  border-top: 1rpx solid var(--color-line);
+}
+
+.pipe {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 0;
+}
+
+.pipe + .pipe {
+  border-top: 1rpx dashed var(--color-line);
+}
+
+.pipe__step {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 18rpx;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-size: calc(22rpx * var(--fs, 1));
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pipe__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pipe__title {
+  font-size: calc(27rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.pipe__desc {
+  margin-top: 4rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.55;
+  color: var(--color-text-2);
+}
+
+/* ---------- 通用说明 ---------- */
+.note {
+  margin-top: 18rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 14rpx;
+  background: var(--color-bg);
+  font-size: calc(21rpx * var(--fs, 1));
+  line-height: 1.55;
+  color: var(--color-text-3);
+}
+
+.latency {
+  margin-top: 16rpx;
+  padding: 18rpx;
+  border-radius: 18rpx;
+  background: #eaf1f9;
+}
+
+.latency__title {
+  font-size: calc(23rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-frost);
+}
+
+.latency__text {
+  margin-top: 6rpx;
+  font-size: calc(21rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: #3d6389;
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid var(--color-line);
+}
+
+.source-row__label {
+  font-size: calc(24rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+
+.para {
+  margin-top: 18rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  line-height: 1.7;
+  color: var(--color-text-2);
+}
+
+.kv {
+  margin-top: 18rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 16rpx;
+  background: var(--color-bg);
+}
+
+.kv__label {
+  font-size: calc(21rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+
+.kv__value {
+  margin-top: 4rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.sub-title {
+  margin-top: 22rpx;
+  font-size: calc(26rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 14rpx;
+}
+
+.step__num {
+  flex-shrink: 0;
+  width: 36rpx;
+  height: 36rpx;
+  margin: 2rpx 14rpx 0 0;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-size: calc(20rpx * var(--fs, 1));
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step__text {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+
+/* ---------- 算法规则 ---------- */
+.rule {
+  display: flex;
+  align-items: flex-start;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--color-line);
+}
+
+.rule:first-child {
+  padding-top: 4rpx;
+}
+
+.rule__label {
+  flex-shrink: 0;
+  width: 148rpx;
+  font-size: calc(24rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-primary-deep);
+}
+
+.rule__value {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+
+.disclaimer {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  border-radius: 18rpx;
+  background: #fdf1e4;
+  border: 1rpx solid rgba(217, 130, 43, 0.22);
+}
+
+.disclaimer__title {
+  font-size: calc(24rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-warn);
+}
+
+.disclaimer__text {
+  margin-top: 8rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  line-height: 1.65;
+  color: #8a5a20;
+}
+
+/* ---------- 隐私 ---------- */
+.privacy-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12rpx 0;
+}
+
+.privacy-item__dot {
+  flex-shrink: 0;
+  width: 10rpx;
+  height: 10rpx;
+  margin: 12rpx 14rpx 0 4rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.privacy-item__text {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(23rpx * var(--fs, 1));
+  line-height: 1.65;
+  color: var(--color-text-2);
+}
+
+/* ---------- 版本 ---------- */
+.ver-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--color-line);
+}
+
+.ver-row:last-of-type {
+  border-bottom: none;
+}
+
+.ver-row__label {
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+
+.ver-row__value {
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text);
+  max-width: 420rpx;
+  text-align: right;
+  word-break: break-all;
+}
+
+.ver-foot {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed var(--color-line);
+  font-size: calc(20rpx * var(--fs, 1));
+  line-height: 1.6;
+  color: var(--color-text-3);
+}
+
+.footer-note {
+  margin-top: 36rpx;
+  text-align: center;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}

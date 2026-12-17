@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "行情",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F6F4EC",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "line-chart": "../../components/line-chart/index",
+    "section-head": "../../components/section-head/index",
+    "empty-state": "../../components/empty-state/index"
+  }
+}

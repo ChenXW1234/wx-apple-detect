@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "识别记录",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "grade-bar": "/components/grade-bar/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

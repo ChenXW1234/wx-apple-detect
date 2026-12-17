@@ -1,0 +1,12 @@
+<view class="gb">
+  <view class="gb__bar">
+    <view class="gb__seg gb__seg--unripe" style="width:{{unripePct}}"></view>
+    <view class="gb__seg gb__seg--mature" style="width:{{maturePct}}"></view>
+    <view class="gb__seg gb__seg--overripe" style="width:{{overripePct}}"></view>
+  </view>
+  <view wx:if="{{showLegend}}" class="gb__legend">
+    <view class="gb__item"><text class="gb__dot gb__dot--unripe"></text>未熟 {{counts.unripe}}</view>
+    <view class="gb__item"><text class="gb__dot gb__dot--mature"></text>适熟 {{counts.mature}}</view>
+    <view class="gb__item"><text class="gb__dot gb__dot--overripe"></text>过熟 {{counts.overripe}}</view>
+  </view>
+</view>

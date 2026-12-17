@@ -1,0 +1,256 @@
+/* pages/orchard/index.wxss — 我的果园 */
+.page {
+  padding-top: 20rpx;
+  padding-bottom: calc(190rpx + env(safe-area-inset-bottom));
+}
+
+/* 汇总卡 */
+.summary {
+  background: linear-gradient(135deg, #2f7a45 0%, #1f5a33 100%);
+  color: #ffffff;
+}
+.summary__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.summary__head-main {
+  flex: 1;
+  min-width: 0;
+}
+.summary__title {
+  font-size: calc(34rpx * var(--fs, 1));
+  font-weight: 600;
+}
+.summary__sub {
+  margin-top: 8rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: rgba(255, 255, 255, 0.78);
+}
+.summary__link {
+  flex-shrink: 0;
+  font-size: calc(24rpx * var(--fs, 1));
+  color: #ffffff;
+  padding: 6rpx 0 6rpx 18rpx;
+}
+.summary__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18rpx;
+  margin-top: 26rpx;
+}
+.summary__cell {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 20rpx;
+  padding: 18rpx 20rpx;
+}
+.summary__num {
+  font-size: calc(44rpx * var(--fs, 1));
+  line-height: 1.15;
+  color: #ffffff;
+}
+.summary__num--accent {
+  color: #ffd9c9;
+}
+.summary__unit {
+  font-size: calc(22rpx * var(--fs, 1));
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.8);
+  margin-left: 4rpx;
+}
+.summary__label {
+  margin-top: 4rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* 地块列表标题 */
+.list-head {
+  margin: 34rpx 6rpx 18rpx;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+/* 地块卡 */
+.plot {
+  margin-bottom: 22rpx;
+  padding: 26rpx;
+}
+.card--hover {
+  background: #fbfaf5;
+}
+.plot__head {
+  display: flex;
+  align-items: center;
+}
+.plot__title {
+  flex: 1;
+  min-width: 0;
+  padding-right: 16rpx;
+}
+.plot__name {
+  font-size: calc(32rpx * var(--fs, 1));
+  font-weight: 600;
+  color: var(--color-text);
+}
+.plot__meta {
+  margin-top: 8rpx;
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+.plot__addr {
+  margin-top: 6rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-2);
+}
+.plot__note {
+  margin-top: 6rpx;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+.plot__ring {
+  flex-shrink: 0;
+  width: 118px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.plot__ring-empty {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 10px solid #f0eee5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rpx;
+}
+.plot__ring-dash {
+  font-size: calc(30rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  line-height: 1;
+}
+.plot__ring-label {
+  font-size: calc(19rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+
+.plot__stats {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+  padding: 18rpx 0;
+  border-top: 1rpx solid var(--color-line);
+  border-bottom: 1rpx solid var(--color-line);
+}
+.plot__stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+.plot__stat--wide {
+  flex: 1.4;
+}
+.plot__stat-num {
+  font-size: calc(34rpx * var(--fs, 1));
+  color: var(--color-primary-deep);
+}
+.plot__stat-num--sm {
+  font-size: calc(26rpx * var(--fs, 1));
+  color: var(--color-text);
+}
+.plot__stat-label {
+  font-size: calc(21rpx * var(--fs, 1));
+  color: var(--color-text-3);
+}
+
+.plot__foot {
+  margin-top: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.plot__latest {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plot__actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 14rpx;
+}
+.plot__detect {
+  padding: 0 26rpx;
+}
+
+/* 骨架 / 空态 / 页脚 */
+.skeleton {
+  margin-bottom: 24rpx;
+}
+.skeleton__line {
+  margin-bottom: 20rpx;
+}
+.skeleton__line:last-child {
+  margin-bottom: 0;
+}
+.empty-card {
+  margin-top: 30rpx;
+}
+.empty-hint {
+  margin-top: 26rpx;
+  padding: 22rpx 26rpx;
+  background: #fbfaf5;
+  border: 1rpx dashed var(--color-line);
+  border-radius: 22rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+.empty-hint__text {
+  font-size: calc(23rpx * var(--fs, 1));
+  color: var(--color-text-2);
+  line-height: 1.6;
+  text-align: center;
+}
+.foot-note {
+  text-align: center;
+  font-size: calc(22rpx * var(--fs, 1));
+  color: var(--color-text-3);
+  margin-top: 30rpx;
+  padding: 0 20rpx;
+}
+
+/* 悬浮新增按钮 */
+.fab {
+  position: fixed;
+  right: 32rpx;
+  bottom: calc(48rpx + env(safe-area-inset-bottom));
+  height: 92rpx;
+  padding: 0 40rpx;
+  border-radius: 46rpx;
+  background: linear-gradient(135deg, #2f7a45 0%, #1f5a33 100%);
+  color: #ffffff;
+  font-size: calc(28rpx * var(--fs, 1));
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 28rpx rgba(47, 122, 69, 0.32);
+  z-index: 20;
+}
+.fab--hover {
+  transform: translateY(2rpx);
+  opacity: 0.92;
+}

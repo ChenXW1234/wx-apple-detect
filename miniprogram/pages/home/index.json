@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "果识",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#F6F4EC",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "ring-chart": "../../components/ring-chart/index",
+    "section-head": "../../components/section-head/index",
+    "empty-state": "../../components/empty-state/index",
+    "grade-bar": "../../components/grade-bar/index"
+  }
+}
